@@ -155,7 +155,7 @@ def test_hf_asset_repo_override(monkeypatch):
         for url, _, _ in default_resolved.values()
         if "huggingface.co/datasets/" in url
     ]
-    assert len(hf_urls) == 22
+    assert len(hf_urls) == 18
     assert all(
         url.startswith(
             "https://huggingface.co/datasets/xlangai/osworld_v2_2_assets_gated/resolve/6dd7281a1b4ddbe2bfda85863aa1826ebd39393a/shared/image_builder/"

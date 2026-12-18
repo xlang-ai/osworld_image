@@ -76,6 +76,10 @@ def repo_sources():
         entries.update(_walk_repo(f"scripts/tools/{name}_runtime"))
     for name in EXTRA:
         entries.update(_walk_repo(f"scripts/tools/provision_{name}.sh"))
+    entries -= {
+        "agents/runtime/server/mac_launch.py",
+        "agents/runtime/server/mac_runtime.py",
+    }
     return sorted(entries - overridden)
 
 
@@ -146,6 +150,15 @@ def stage(dest):
             raise ValueError(script)
         p.write_text(s)
 
+    # Guard empty offline_images.bundles in rental-manifest.json (obsolete pre-#687
+    # rental Docker bundles removed to save 2.04 GiB download / ~5 GiB AMI disk).
+    b41 = dest / "scripts/tools/provision_base41_runtime.sh"
+    b41.write_text(
+        b41.read_text().replace(
+            'for bundle_name in "${RENTAL_BUNDLES[@]}"; do\n',
+            'for bundle_name in "${RENTAL_BUNDLES[@]}"; do\n  [ -n "$bundle_name" ] || continue\n',
+        )
+    )
     obs = dest / "scripts/tools/provision_obs_runtime.sh"
     script = obs.read_text()
     start = script.index(

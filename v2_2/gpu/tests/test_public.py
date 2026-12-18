@@ -99,9 +99,12 @@ def test_standalone_export_is_self_contained(tmp_path):
 
 def test_locked_artifacts():
     heavy = inputs.pins()
-    assert len(heavy) == 27
+    assert len(heavy) == 23
     hf_urls = [url for url, _, _ in heavy.values() if "huggingface.co/datasets/" in url]
-    assert len(hf_urls) == 22
+    assert len(hf_urls) == 18
+    assert not any("images-core.tar.gz" in name for name in heavy)
+    lock_text = (ROOT / "sources.sha256").read_text()
+    assert "mac_launch.py" not in lock_text and "mac_runtime.py" not in lock_text
     assert {
         "g1",
         "racecar/freecad",
