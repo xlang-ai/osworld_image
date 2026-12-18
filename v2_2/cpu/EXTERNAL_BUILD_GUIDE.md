@@ -34,7 +34,7 @@ and snapshot. Keep its manifest for the separate cold boot check.
 | Edition | Root | Build | Verify on a fresh instance |
 |---|---:|---|---|
 | Small | 60 GiB | `make aws-cpu-small` | `make verify-cpu-small` |
-| Large | 150 GiB | `make aws-cpu-large` | `make verify-cpu-large` |
+| Large | 100 GiB | `make aws-cpu-large` | `make verify-cpu-large` |
 
 The verifier disables instance metadata and removes outbound security group
 rules. Check the cold report for desktop startup, runtime checks, local TLS,

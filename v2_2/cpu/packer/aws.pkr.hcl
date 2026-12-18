@@ -49,7 +49,7 @@ variable "desktop_password" {
   sensitive = true
 }
 locals {
-  size = var.edition == "cpu-small" ? 60 : 150
+  size = var.edition == "cpu-small" ? 60 : 100
 }
 source "amazon-ebs" "desktop" {
   region                                = var.region

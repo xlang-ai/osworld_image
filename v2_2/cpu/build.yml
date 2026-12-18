@@ -31,7 +31,7 @@
         test "$(snap list shotcut | awk 'NR==2 {print $2}')" = 26.2.26
       changed_when: false
     - name: Grow the root filesystem before copying the inputs
-      ansible.builtin.script: "guest/expand.sh {{ 60 if edition == 'cpu-small' else 150 }} {{ cloud }}"
+      ansible.builtin.script: "guest/expand.sh {{ 60 if edition == 'cpu-small' else 100 }} {{ cloud }}"
       args:
         executable: /bin/bash
     - name: Create staging directory

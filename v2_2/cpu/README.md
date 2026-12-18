@@ -12,12 +12,14 @@ routing, desktop profiles, GPU builds or the Web Companion.
 | Target | gp3 root | Software |
 |---|---:|---|
 | cpu-small | 60 GiB | Shared stack below |
-| cpu-large | 150 GiB | Shared stack plus CAD, robotics, media and simulation tools |
+| cpu-large | 100 GiB | Shared stack plus CAD, robotics, media and simulation tools |
 
 Choose by software requirements and allow extra disk space for working data.
 These recipes build private AMIs in your account. No prebuilt v2.2 AMI is
-distributed here. Earlier AWS cold boots used encrypted volumes. The default
-unencrypted configuration has only been validated locally.
+distributed here. Earlier AWS cold boots used encrypted 60 GiB Small and 150 GiB Large
+volumes. The 100 GiB Large build and default unencrypted configuration have
+only passed local checks. Use a fresh build for Large verification. The
+verifier rejects the previous 150 GiB AMI.
 
 The common installation keeps the v2.1 desktop and Shotcut, adds Node 22,
 uinput, Orca settings, GTK file picker support and Slicer 5.6.2. It installs

@@ -21,7 +21,7 @@ Shotcut version stops the build. The builder does not reinstall that version.
 
 | Property | CPU Small | CPU Large |
 |---|---|---|
-| AWS root volume | 60 GiB gp3 | 150 GiB gp3 |
+| AWS root volume | 60 GiB gp3 | 100 GiB gp3 |
 | Shared desktop and evaluation stack | Included | Included |
 | Additional engineering, simulation and media tools below | Omitted from the Small install | Included |
 | Gated build inputs | GNOME Calls and KNOSSOS | Same two plus JaamSim, OBS and four Racecar archives |

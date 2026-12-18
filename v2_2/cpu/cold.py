@@ -103,7 +103,7 @@ def verify(edition, cidr, password):
         img["Public"]
         or img["State"] != "available"
         or root["Ebs"]["Encrypted"] != encrypted
-        or root["Ebs"]["VolumeSize"] != {"cpu-small": 60, "cpu-large": 150}[edition]
+        or root["Ebs"]["VolumeSize"] != {"cpu-small": 60, "cpu-large": 100}[edition]
     ):
         raise ValueError(
             f"Incorrect AMI properties: public={img['Public']} state={img['State']} "

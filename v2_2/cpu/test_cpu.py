@@ -38,7 +38,7 @@ class TestCpu(unittest.TestCase):
         self.assertIn('"ami-01017272139e01feb"', hcl)
         self.assertRegex(hcl, r'variable "encrypt_volume"\s*\{[^}]*default\s*=\s*false')
         self.assertRegex(hcl, r"encrypted\s*=\s*var\.encrypt_volume")
-        self.assertIn('var.edition == "cpu-small" ? 60 : 150', hcl)
+        self.assertIn('var.edition == "cpu-small" ? 60 : 100', hcl)
         self.assertNotIn("lite_ami", hcl)
 
     def test_bundle(self):
@@ -143,6 +143,28 @@ class TestCpu(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cold.verify("cpu-small", "192.0.2.1/32", "fixture")
             ec2.run_instances.assert_called_once()
+
+    @patch.dict("os.environ", {"AWS_SUBNET_ID": "subnet-test"}, clear=True)
+    def test_large_root_size(self):
+        self.assertIn("60 if edition == 'cpu-small' else 100", (build.ROOT / "build.yml").read_text())
+        self.assertIn("60|100)", (build.ROOT / "guest/expand.sh").read_text())
+        with (
+            patch.object(cold.boto3, "client") as client,
+            patch.object(Path, "read_text", return_value='{"builds":[{}]}'),
+            patch.object(cold, "image_settings", return_value=("us-east-1", "ami-test", False)),
+        ):
+            ec2 = client.return_value
+            ebs = {"VolumeSize": 150, "Encrypted": False}
+            ec2.describe_images.return_value = {"Images": [{
+                "Public": False, "State": "available", "BlockDeviceMappings": [{"Ebs": ebs}]
+            }]}
+            with self.assertRaisesRegex(ValueError, "size=150"):
+                cold.verify("cpu-large", "192.0.2.1/32", "fixture")
+            ec2.describe_subnets.assert_not_called()
+            ebs["VolumeSize"] = 100
+            ec2.describe_subnets.side_effect = RuntimeError("passed image checks")
+            with self.assertRaisesRegex(RuntimeError, "passed image checks"):
+                cold.verify("cpu-large", "192.0.2.1/32", "fixture")
 
     @patch.object(ensure_imds.time, "sleep")
     def test_imds_guard(self, sleep):

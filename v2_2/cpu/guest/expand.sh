@@ -2,7 +2,7 @@
 # Grow the official ext4 desktop root before installing packages.
 # AWS OSWorld v2.1 enforces GPT partition 3; generic/qemu clouds resolve the active root partition dynamically.
 set -euo pipefail
-case "${1:-}" in 60|150) ;; *) exit 2;; esac
+case "${1:-}" in 60|100) ;; *) exit 2;; esac
 cloud="${2:-aws}"
 root=$(readlink -f "$(findmnt -no SOURCE /)")
 pkname=$(lsblk -ndo PKNAME "$root")
