@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "daemon_json": {
+    "features": {
+      "containerd-snapshotter": true
+    },
+    "insecure-registries": [
+      "osworld-relay.internal:18090",
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ],
+    "log-driver": "json-file",
+    "log-opts": {
+      "max-size": "50m",
+      "max-file": "3"
+    }
+  },
+  "pull_images": {
+    "fuxa": "docker.io/frangoteam/fuxa:1.3.5@sha256:931781ce0557304d5b3b51e3d2ddb180dd2252b5e4b9936be7fd935bf5c62a2a"
+  },
+  "remove_images": [
+    "hpretl/iic-osic-tools@sha256:3c371645b19c6f6564dc8c7b21e39ad1c1833d274fe5b85639afe1ba9d7987e7"
+  ],
+  "remove_eda_artifacts": {
+    "launcher": "/usr/local/bin/eda-tool",
+    "receipt": "/opt/osworld/eda-runtime.json",
+    "symlink_candidates": [
+      "/usr/local/bin/xschem",
+      "/usr/local/bin/magic",
+      "/usr/local/bin/netgen",
+      "/usr/local/bin/ngspice",
+      "/usr/local/bin/klayout"
+    ],
+    "desktop_entries": [
+      "/usr/share/applications/osworld-eda-xschem.desktop",
+      "/usr/share/applications/osworld-eda-magic.desktop",
+      "/usr/share/applications/osworld-eda-netgen.desktop",
+      "/usr/share/applications/osworld-eda-ngspice.desktop",
+      "/usr/share/applications/osworld-eda-klayout.desktop"
+    ]
+  },
+  "preserved_workplace_images": {
+    "workplace_python": "sha256:918b3bcc99fc94467c1f60b3ec0f00a758e1b52a976c09eb41cec31b1ddb02c8",
+    "postgres": "postgres:16.10-alpine@sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297",
+    "onlyoffice": "onlyoffice/documentserver:9.2.1@sha256:fd38f611f1127190be306fa1eb09d5f4ff7d1d2509aef3dd14aa56377915829d"
+  },
+  "preserved_meeting_images": {
+    "web": "sha256:615d9882b7bc2bc0b648fb48c153ce2b9c503f37a15e6aaf4f1c8e40f5cf8ca4",
+    "prosody": "sha256:a7a58090d93412f7ecd6692330631519833b2e8c8b06ff433089fb54b7149bb2",
+    "jicofo": "sha256:c4c1ad331d4d942bc433e5452d75c25758dab7058e3fe07b970ced54cb7f5e47",
+    "jvb": "sha256:55cf534aa12931c524835269475c1ea63e5e884a43540f9b318378fd080a335c",
+    "coturn": "sha256:bbefd3e1fdfdc0d58770fe01b581fd8b00d9f3a5580d00acb77cf719a6bc78e3"
+  }
+}

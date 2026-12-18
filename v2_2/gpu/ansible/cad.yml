@@ -1,0 +1,413 @@
+---
+# Configure FreeCAD 1.1.4 headless wrapper scripts and pre-bake P1 pure-OSS
+# CAE/CAD solvers (Code_Aster 18.1.17, OpenCourant 2612 + openpyxl,
+# CadQuery 2.5.2 + OCP 8.0.1.1 + CasADi).
+
+- name: Fix FreeCAD 1.1.4 headless wrapper scripts at runtime root and /usr/local/bin
+  ansible.builtin.shell: |
+    set -euo pipefail
+    test -x "{{ freecad_runtime_root }}/freecad/AppRun"
+    install -d -m 0755 "{{ freecad_runtime_root }}/bin"
+
+    cat > "{{ freecad_runtime_root }}/bin/freecad" <<'EOF'
+    #!/bin/sh
+    export PYTHONPATH="/opt/osworld/task3-047-runtime/freecad/usr/lib${PYTHONPATH:+:$PYTHONPATH}"
+    if [ -z "${DISPLAY:-}" ]; then
+        export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
+    fi
+    exec /opt/osworld/task3-047-runtime/freecad/AppRun "$@"
+    EOF
+
+    cat > "{{ freecad_runtime_root }}/bin/freecad-python" <<'EOF'
+    #!/bin/sh
+    export PYTHONPATH="/opt/osworld/task3-047-runtime/freecad/usr/lib${PYTHONPATH:+:$PYTHONPATH}"
+    if [ -z "${DISPLAY:-}" ]; then
+        export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
+    fi
+    exec /opt/osworld/task3-047-runtime/freecad/AppRun python "$@"
+    EOF
+
+    chmod 0755 "{{ freecad_runtime_root }}/bin/freecad" "{{ freecad_runtime_root }}/bin/freecad-python"
+    ln -sfn "{{ freecad_runtime_root }}/bin/freecad" /usr/local/bin/freecad
+    ln -sfn "{{ freecad_runtime_root }}/bin/freecad-python" /usr/local/bin/freecad-python
+  args:
+    executable: /bin/bash
+  changed_when: true
+
+- name: Verify FreeCAD 1.1.4 headless STEP round-trip without DISPLAY
+  ansible.builtin.shell: |
+    set -euo pipefail
+    runuser -u "{{ osworld_user }}" -- env -u DISPLAY /usr/local/bin/freecad -c "
+    import pathlib, tempfile, FreeCAD, Part
+    with tempfile.TemporaryDirectory() as td:
+        p = pathlib.Path(td) / 'probe.step'
+        Part.makeBox(1, 1, 1).exportStep(str(p))
+        s = Part.read(str(p))
+        assert len(s.Solids) == 1 and s.Volume > 0.5
+    print('FREECAD_CLI_OK')
+    "
+    runuser -u "{{ osworld_user }}" -- env -u DISPLAY /usr/local/bin/freecad-python -c "
+    import pathlib, tempfile, FreeCAD, Part
+    with tempfile.TemporaryDirectory() as td:
+        p = pathlib.Path(td) / 'probe.step'
+        Part.makeBox(1, 1, 1).exportStep(str(p))
+        s = Part.read(str(p))
+        assert len(s.Solids) == 1 and s.Volume > 0.5
+    print('FREECAD_PY_OK')
+    "
+  args:
+    executable: /bin/bash
+  changed_when: false
+
+- name: Pre-bake P1 pure-OSS solvers (Code_Aster 18.1.17, OpenCourant 2612, CadQuery 2.5.2)
+  when: install_p1_oss_solvers | default(true) | bool
+  block:
+    - name: Create remote staging directory for P1 solvers
+      ansible.builtin.file:
+        path: /var/tmp/v22/assets/p1
+        state: directory
+        mode: "0700"
+
+    - name: Download missing P1 archives directly on builder and verify exact size and SHA-256
+      no_log: true
+      ansible.builtin.shell: |
+        set -euo pipefail
+        export HF_TOKEN=""
+        python3 -I -B - '{{ p1_solvers | to_json }}' '{{ hf_endpoint }}' /var/tmp/v22/assets/p1 <<'PY'
+        import hashlib, json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
+        from pathlib import Path
+
+        solvers = json.loads(sys.argv[1])
+        endpoint = sys.argv[2].rstrip("/")
+        stage = Path(sys.argv[3])
+        token = os.environ.get("HF_TOKEN", "").strip()
+
+        entries = [
+            (solvers["code_aster"]["repo_id"], solvers["code_aster"]["revision"], solvers["code_aster"]["path"],
+             solvers["code_aster"]["filename"], int(solvers["code_aster"]["bytes"]), solvers["code_aster"]["sha256"]),
+            (solvers["opencourant"]["repo_id"], solvers["opencourant"]["revision"], solvers["opencourant"]["path"],
+             solvers["opencourant"]["filename"], int(solvers["opencourant"]["bytes"]), solvers["opencourant"]["sha256"]),
+            (solvers["opencourant"]["repo_id"], solvers["opencourant"]["revision"], solvers["opencourant"]["py310_deps"]["path"],
+             solvers["opencourant"]["py310_deps"]["filename"], int(solvers["opencourant"]["py310_deps"]["bytes"]), solvers["opencourant"]["py310_deps"]["sha256"]),
+            (solvers["cadquery"]["repo_id"], solvers["cadquery"]["revision"], solvers["cadquery"]["path"],
+             solvers["cadquery"]["filename"], int(solvers["cadquery"]["bytes"]), solvers["cadquery"]["sha256"]),
+        ]
+
+        def sha256_file(p: Path) -> str:
+            h = hashlib.sha256()
+            with p.open("rb") as f:
+                for chunk in iter(lambda: f.read(4 * 1024 * 1024), b""):
+                    h.update(chunk)
+            return h.hexdigest()
+
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **kw):
+                return None
+
+        opener = urllib.request.build_opener(NoRedirect)
+
+        def resolve_download_url(url: str) -> tuple[str, bool]:
+            headers = {"Authorization": f"Bearer {token}"} if token else {}
+            cur = url
+            for _ in range(5):
+                req = urllib.request.Request(cur, method="HEAD", headers=headers)
+                try:
+                    with opener.open(req, timeout=30):
+                        return cur, bool(token)
+                except urllib.error.HTTPError as e:
+                    if e.code in (301, 302, 303, 307, 308) and e.headers.get("Location"):
+                        nxt = urllib.parse.urljoin(cur, e.headers["Location"])
+                        if urllib.parse.urlparse(nxt).netloc != urllib.parse.urlparse(cur).netloc:
+                            return nxt, False
+                        cur = nxt
+                        continue
+                    raise
+            return cur, bool(token)
+
+        cfg = stage / ".hf-curl.cfg"
+        try:
+            if token:
+                cfg.write_text(f'header = "Authorization: Bearer {token}"\n', encoding="utf-8")
+                cfg.chmod(0o600)
+            for repo_id, rev, rel_path, fname, exp_bytes, exp_sha in entries:
+                dst = stage / fname
+                if dst.is_file() and dst.stat().st_size == exp_bytes and sha256_file(dst) == exp_sha:
+                    continue
+                dst.unlink(missing_ok=True)
+                url = f"{endpoint}/datasets/{repo_id}/resolve/{rev}/{rel_path}"
+                dl_url, need_auth = resolve_download_url(url)
+                cmd = ["curl", "-fsSL", "--retry", "5", "--retry-delay", "5", "--connect-timeout", "30", "-o", str(dst)]
+                if need_auth and token:
+                    cmd.extend(["-K", str(cfg)])
+                cmd.append(dl_url)
+                subprocess.run(cmd, check=True)
+                actual_bytes = dst.stat().st_size
+                actual_sha = sha256_file(dst)
+                if actual_bytes != exp_bytes or actual_sha != exp_sha:
+                    dst.unlink(missing_ok=True)
+                    raise RuntimeError(f"Checksum/size mismatch for {fname}: bytes={actual_bytes}/{exp_bytes}, sha={actual_sha}/{exp_sha}")
+        finally:
+            cfg.unlink(missing_ok=True)
+        PY
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Install Code_Aster 18.1.17 + Gmsh + OpenBLAS (without shadowing /usr/local/bin/gmsh)
+      ansible.builtin.shell: |
+        set -euo pipefail
+        ROOT="{{ p1_solvers.code_aster.install_root }}"
+        COMPAT="{{ p1_solvers.code_aster.compat_symlink }}"
+        ARCHIVE="/var/tmp/v22/assets/p1/{{ p1_solvers.code_aster.filename }}"
+
+        rm -rf -- "$ROOT"
+        install -d -m 0755 -o root -g root "$ROOT"
+        tar -xzf "$ARCHIVE" -C "$ROOT" --strip-components=1 --no-same-owner
+
+        python3 -I -B - "$ROOT" <<'PY'
+        import pathlib, sys
+        root = pathlib.Path(sys.argv[1])
+        old, new = b"/work/envs/aster", str(root).encode()
+        for sub in ("bin", "share/aster"):
+            d = root / sub
+            if not d.is_dir():
+                continue
+            for p in d.rglob("*"):
+                if p.is_file() and not p.is_symlink():
+                    b = p.read_bytes()
+                    if old in b and b"\x00" not in b[:4096]:
+                        p.write_bytes(b.replace(old, new))
+        PY
+
+        install -d -m 0755 -o root -g root "$(dirname "$COMPAT")"
+        ln -sfn "$ROOT" "$COMPAT"
+
+        cat > /usr/local/bin/run_aster <<EOF
+        #!/bin/sh
+        export PATH="${ROOT}/bin:\$PATH"
+        export HOME="\${HOME:-/home/user}"
+        exec "${ROOT}/bin/run_aster" "\$@"
+        EOF
+        chmod 0755 /usr/local/bin/run_aster
+
+        cat > /usr/local/bin/aster-python <<EOF
+        #!/bin/sh
+        export PATH="${ROOT}/bin:\$PATH"
+        export HOME="\${HOME:-/home/user}"
+        exec "${ROOT}/bin/python3" "\$@"
+        EOF
+        chmod 0755 /usr/local/bin/aster-python
+
+        chown -R root:root "$ROOT"
+        chmod -R a+rX,go-w "$ROOT"
+
+        # Verify pure-OSS (zero Intel/MKL) and offline import as unprivileged user
+        ! find "$ROOT" \( -iname '*libmkl*' -o -iname '*libiomp*' \) | grep -q .
+        runuser -u "{{ osworld_user }}" -- "${ROOT}/bin/python3" -I -B -c \
+          "import code_aster, gmsh, h5py, matplotlib, numpy, scipy; print('ASTER_PY_OK')"
+
+        python3 -I -B - '{{ p1_solvers.code_aster | to_json }}' <<'PY'
+        import json, sys
+        from datetime import datetime, timezone
+        from pathlib import Path
+        cfg = json.loads(sys.argv[1])
+        receipt = {
+            "schema": "osworld-code-aster-runtime-v1",
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "version": cfg["version"],
+            "install_root": cfg["install_root"],
+            "compat_symlink": cfg["compat_symlink"],
+            "entrypoints": ["/usr/local/bin/run_aster", "/usr/local/bin/aster-python"],
+            "archive_sha256": cfg["sha256"],
+            "archive_bytes": cfg["bytes"],
+            "source_repo": cfg["repo_id"],
+            "source_revision": cfg["revision"],
+            "source_path": cfg["path"],
+            "pure_oss_verified": True,
+        }
+        p = Path(cfg["receipt_path"])
+        p.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        p.chmod(0o644)
+        PY
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Install OpenCourant 2612 (-open_reader, pure AGPLv3) + Python 3.10 openpyxl 3.1.5
+      ansible.builtin.shell: |
+        set -euo pipefail
+        ROOT="{{ p1_solvers.opencourant.install_root }}"
+        COMPAT="{{ p1_solvers.opencourant.compat_symlink }}"
+        OC_ARCHIVE="/var/tmp/v22/assets/p1/{{ p1_solvers.opencourant.filename }}"
+        DEPS_ARCHIVE="/var/tmp/v22/assets/p1/{{ p1_solvers.opencourant.py310_deps.filename }}"
+        SITE_DIR="{{ p1_solvers.opencourant.py310_deps.site_dir }}"
+        PTH_FILE="{{ p1_solvers.opencourant.py310_deps.pth_file }}"
+
+        rm -rf -- "$ROOT" /var/tmp/v22/assets/p1/py310_wheels
+        install -d -m 0755 -o root -g root "$ROOT"
+        tar -xzf "$OC_ARCHIVE" -C "$ROOT" --no-same-owner
+
+        # Verify expected pure -open_reader binaries exist under $ROOT/exec
+        for b in starter_linux64_gf engine_linux64_gf th_to_csv_linux64_gf anim_to_vtk_linux64_gf; do
+          test -x "${ROOT}/exec/${b}"
+        done
+        chown -R root:root "$ROOT"
+        chmod -R a+rX,go-w "$ROOT"
+        ln -sfn "$ROOT" "$COMPAT"
+
+        cat > /etc/profile.d/opencourant.sh <<EOF
+        export OPENRAD_PATH="${ROOT}"
+        export RAD_CFG_PATH="${ROOT}/hm_cfg_files"
+        export OPENCOURANT_ROOT="${ROOT}"
+        export LD_LIBRARY_PATH="${ROOT}/extlib/hm_reader/linux64:${ROOT}/extlib/h3d/lib/linux64\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+        export PATH="${ROOT}/exec:\$PATH"
+        EOF
+        chmod 0644 /etc/profile.d/opencourant.sh
+
+        write_oc_wrapper() {
+          local alias_name="$1" real_bin="$2"
+          cat > "/usr/local/bin/${alias_name}" <<EOF
+        #!/bin/sh
+        export OPENRAD_PATH="${ROOT}"
+        export RAD_CFG_PATH="${ROOT}/hm_cfg_files"
+        export OPENCOURANT_ROOT="${ROOT}"
+        exec "${ROOT}/exec/${real_bin}" "\$@"
+        EOF
+          chmod 0755 "/usr/local/bin/${alias_name}"
+        }
+
+        write_oc_wrapper starter_linux64_gf starter_linux64_gf
+        write_oc_wrapper engine_linux64_gf engine_linux64_gf
+        write_oc_wrapper th_to_csv_linux64_gf th_to_csv_linux64_gf
+        write_oc_wrapper anim_to_vtk_linux64_gf anim_to_vtk_linux64_gf
+        write_oc_wrapper starter starter_linux64_gf
+        write_oc_wrapper engine engine_linux64_gf
+        write_oc_wrapper th_to_csv th_to_csv_linux64_gf
+        write_oc_wrapper anim_to_vtk anim_to_vtk_linux64_gf
+
+        # Install pinned Python 3.10 openpyxl + et-xmlfile offline
+        mkdir -p /var/tmp/v22/assets/p1/py310_wheels "$SITE_DIR"
+        tar -xzf "$DEPS_ARCHIVE" -C /var/tmp/v22/assets/p1/py310_wheels --no-same-owner
+        /usr/bin/python3 -I -B -m pip install --no-index \
+          --find-links /var/tmp/v22/assets/p1/py310_wheels/wheels \
+          --target "$SITE_DIR" --no-deps --no-compile --upgrade \
+          openpyxl==3.1.5 et-xmlfile==2.0.0
+        chown -R root:root "$SITE_DIR"
+        chmod -R a+rX,go-w "$SITE_DIR"
+        printf '%s\n' "$SITE_DIR" > "$PTH_FILE"
+        chmod 0644 "$PTH_FILE"
+
+        # Smoke test as unprivileged user
+        runuser -u "{{ osworld_user }}" -- sh -c '
+          starter_linux64_gf -h >/dev/null
+          starter -h >/dev/null
+          (engine_linux64_gf -h 2>&1 || true) | grep -q "RADIOSS Engine"
+          /usr/bin/python3 -I -B -c "import openpyxl; assert openpyxl.__version__ == \"3.1.5\"; print(\"OPENPYXL_OK\", openpyxl.__version__)"
+        '
+
+        python3 -I -B - '{{ p1_solvers.opencourant | to_json }}' <<'PY'
+        import json, sys
+        from datetime import datetime, timezone
+        from pathlib import Path
+        cfg = json.loads(sys.argv[1])
+        receipt = {
+            "schema": "osworld-opencourant-runtime-v1",
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "version": cfg["version"],
+            "install_root": cfg["install_root"],
+            "compat_symlink": cfg["compat_symlink"],
+            "profile_env": "/etc/profile.d/opencourant.sh",
+            "entrypoints": [
+                "/usr/local/bin/starter_linux64_gf",
+                "/usr/local/bin/engine_linux64_gf",
+                "/usr/local/bin/th_to_csv_linux64_gf",
+                "/usr/local/bin/anim_to_vtk_linux64_gf",
+                "/usr/local/bin/starter",
+                "/usr/local/bin/engine",
+                "/usr/local/bin/th_to_csv",
+                "/usr/local/bin/anim_to_vtk",
+            ],
+            "archive_sha256": cfg["sha256"],
+            "archive_bytes": cfg["bytes"],
+            "py310_deps_sha256": cfg["py310_deps"]["sha256"],
+            "py310_site_dir": cfg["py310_deps"]["site_dir"],
+            "py310_pth_file": cfg["py310_deps"]["pth_file"],
+            "py310_packages": cfg["py310_deps"]["packages"],
+        }
+        p = Path(cfg["receipt_path"])
+        p.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        p.chmod(0o644)
+        PY
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Install CadQuery 2.5.2 + OCP 8.0.1.1 + CasADi creator runtime
+      ansible.builtin.shell: |
+        set -euo pipefail
+        ROOT="{{ p1_solvers.cadquery.install_root }}"
+        COMPAT="{{ p1_solvers.cadquery.compat_symlink }}"
+        LAUNCHER="{{ p1_solvers.cadquery.launcher }}"
+        ARCHIVE="/var/tmp/v22/assets/p1/{{ p1_solvers.cadquery.filename }}"
+
+        rm -rf -- "$ROOT" /var/tmp/v22/assets/p1/cad_wh
+        mkdir -p /var/tmp/v22/assets/p1/cad_wh
+        tar -xzf "$ARCHIVE" -C /var/tmp/v22/assets/p1/cad_wh --no-same-owner
+
+        /usr/bin/python3 -m venv "$ROOT"
+        "${ROOT}/bin/python" -m pip install --disable-pip-version-check \
+          --no-index --only-binary :all: \
+          --find-links /var/tmp/v22/assets/p1/cad_wh/wheels \
+          --require-hashes -r /var/tmp/v22/assets/p1/cad_wh/requirements.lock
+        "${ROOT}/bin/python" -m pip check
+        chown -R root:root "$ROOT"
+        chmod -R a+rX,go-w "$ROOT"
+        ln -sfn "$ROOT" "$COMPAT"
+
+        cat > "$LAUNCHER" <<EOF
+        #!/bin/sh
+        exec ${ROOT}/bin/python "\$@"
+        EOF
+        chmod 0755 "$LAUNCHER"
+
+        runuser -u "{{ osworld_user }}" -- "$LAUNCHER" -I -B -c \
+          "import cadquery, OCP, casadi, scipy, numpy; print('CQ_OK', cadquery.__version__, OCP.__version__)"
+
+        python3 -I -B - '{{ p1_solvers.cadquery | to_json }}' <<'PY'
+        import json, subprocess, sys
+        from datetime import datetime, timezone
+        from pathlib import Path
+        cfg = json.loads(sys.argv[1])
+        vers = json.loads(subprocess.check_output(
+            [cfg["launcher"], "-I", "-B", "-c",
+             "import json, cadquery, OCP, casadi, scipy, numpy; "
+             "print(json.dumps({'cadquery': cadquery.__version__, 'OCP': OCP.__version__, "
+             "'casadi': casadi.__version__, 'scipy': scipy.__version__, 'numpy': numpy.__version__}))"],
+            text=True,
+        ))
+        receipt = {
+            "schema": "osworld-cadquery-runtime-v1",
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "version": vers["cadquery"],
+            "install_root": cfg["install_root"],
+            "compat_symlink": cfg["compat_symlink"],
+            "launcher": cfg["launcher"],
+            "packages": vers,
+            "archive_sha256": cfg["sha256"],
+            "archive_bytes": cfg["bytes"],
+            "source_repo": cfg["repo_id"],
+            "source_revision": cfg["revision"],
+            "source_path": cfg["path"],
+        }
+        p = Path(cfg["receipt_path"])
+        p.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        p.chmod(0o644)
+        PY
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Remove temporary P1 staging directory
+      ansible.builtin.file:
+        path: /var/tmp/v22/assets/p1
+        state: absent

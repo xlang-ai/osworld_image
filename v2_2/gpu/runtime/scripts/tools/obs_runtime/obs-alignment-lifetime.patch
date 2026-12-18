@@ -1,0 +1,45 @@
+--- a/frontend/components/AccessibleAlignmentCell.hpp
++++ b/frontend/components/AccessibleAlignmentCell.hpp
+@@ -21,15 +21,17 @@
+ 
+ #include <QAccessibleInterface>
+ #include <QRect>
++#include <QPointer>
+ 
+ class AlignmentSelector;
+ 
+ class AccessibleAlignmentCell : public QAccessibleInterface {
+ 	QAccessibleInterface *parent_;
+-	AlignmentSelector *widget;
++	QPointer<AlignmentSelector> widget;
+ 	int index_;
+ 
+ public:
++	void invalidate() { parent_ = nullptr; widget.clear(); }
+ 	AccessibleAlignmentCell(QAccessibleInterface *parent, AlignmentSelector *widget, int index);
+ 
+ 	int index() const { return index_; }
+@@ -44,8 +46,8 @@
+ 	QAccessibleInterface *childAt(int, int) const override { return nullptr; }
+ 	int childCount() const override { return 0; }
+ 	int indexOfChild(const QAccessibleInterface *) const override { return -1; }
+-	QAccessibleInterface *parent() const override { return parent_; }
++	QAccessibleInterface *parent() const override { return widget ? parent_ : nullptr; }
+ 	QAccessibleInterface *focusChild() const override { return nullptr; }
+-	bool isValid() const override { return widget != nullptr; }
++	bool isValid() const override { return !widget.isNull(); }
+ 	void setText(QAccessible::Text, const QString &) override {}
+ };
+--- a/frontend/components/AccessibleAlignmentSelector.cpp
++++ b/frontend/components/AccessibleAlignmentSelector.cpp
+@@ -32,6 +32,10 @@
+ AccessibleAlignmentSelector::~AccessibleAlignmentSelector()
+ {
+ 	for (QAccessible::Id id : std::as_const(cellInterfaces)) {
++		// Qt may notify accessibility clients while unregistering a child.
++		// Detach it first so this dying parent cannot be registered again.
++		if (auto *cell = static_cast<AccessibleAlignmentCell *>(QAccessible::accessibleInterface(id)))
++			cell->invalidate();
+ 		QAccessible::deleteAccessibleInterface(id);
+ 	}
+ }

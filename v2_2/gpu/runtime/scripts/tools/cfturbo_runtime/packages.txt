@@ -1,0 +1,9 @@
+openfoam2512=2512.0-2
+openfoam2512-common=2512.0-2
+openfoam2512-tutorials=2512.0-2
+openfoam2512-dev=2512.0-2
+openfoam2512-source=2512.0-2
+openfoam2512-tools=2512.0-2
+gmsh=4.8.4+ds2-2build1
+m4=1.4.18-5ubuntu2
+openbox=3.6.1-10

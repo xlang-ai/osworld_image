@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "ubuntu_release": "22.04",
+  "ubuntu_codename": "jammy",
+  "pinned_and_held": {
+    "imagemagick": "8:6.9.11.60+dfsg-1.3ubuntu0.22.04.5",
+    "libtiff5": "4.3.0-6ubuntu0.15"
+  },
+  "hold_packages": [
+    "imagemagick",
+    "libtiff5"
+  ],
+  "ensure_present": [],
+  "protected_holds": [
+    "nvidia-driver-595",
+    "libnvidia-gl-595:i386",
+    "docker.io",
+    "containerd",
+    "runc",
+    "docker-compose-v2",
+    "wine-devel",
+    "wine-devel-amd64",
+    "wine-devel-i386:i386",
+    "xdg-desktop-portal",
+    "xdg-desktop-portal-gtk",
+    "xdg-desktop-portal-gnome",
+    "krita",
+    "krita-data",
+    "unityhub",
+    "pymol",
+    "avogadro",
+    "openbabel",
+    "nginx",
+    "nginx-common",
+    "nginx-core",
+    "qgis",
+    "python3-geopandas",
+    "python3-fiona",
+    "python3-pyproj",
+    "python3-rasterio",
+    "python3-shapely",
+    "cloudcompare",
+    "darktable",
+    "lmms",
+    "lmms-common",
+    "tap-plugins",
+    "caps",
+    "gnome-calls",
+    "libsecret-tools",
+    "gstreamer1.0-plugins-good",
+    "pulseaudio-utils",
+    "xdotool",
+    "poppler-utils",
+    "openjdk-17-jre",
+    "git-lfs",
+    "zstd",
+    "jq",
+    "acl",
+    "iptables"
+  ],
+  "required_binaries": [
+    "/usr/bin/import",
+    "/usr/bin/convert",
+    "/usr/bin/identify"
+  ],
+  "required_shared_libs": [
+    "libtiff.so.5"
+  ]
+}

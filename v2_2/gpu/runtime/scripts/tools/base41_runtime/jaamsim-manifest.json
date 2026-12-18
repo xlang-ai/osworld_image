@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "version": "2026-08",
+  "repo_id": "xlangai/osworld_v2_2_assets_gated",
+  "repo_type": "dataset",
+  "private": true,
+  "revision": "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a",
+  "install_root": "/opt/osworld/jaamsim-2026-08",
+  "receipt_path": "/opt/osworld/jaamsim-runtime.json",
+  "launcher_path": "/usr/local/bin/jaamsim",
+  "java_relpath": "jre/bin/java",
+  "jar_relpath": "JaamSim2026-08.jar",
+  "files": {
+    "runtime.tar.gz": {
+      "path": "shared/image_builder/jaamsim/jaamsim-2026-08-runtime.tar.gz",
+      "bytes": 70239367,
+      "sha256": "53f83cfbee81af2213e1e97945e24c350989d285f1b0e9d4d52174c36be0f2a2"
+    }
+  }
+}

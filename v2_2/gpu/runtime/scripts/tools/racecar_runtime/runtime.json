@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "root": "/opt/osworld/racecar-runtime-v1",
+  "python": "3.12",
+  "hf": {
+    "repo_id": "xlangai/osworld_v2_2_assets_gated",
+    "repo_type": "dataset",
+    "revision": "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a"
+  },
+  "archives": {
+    "wind_tunnel": {
+      "path": "shared/image_builder/racecar/wind_tunnel.tar.gz",
+      "bytes": 188492431,
+      "sha256": "60453fdf15b16a75e4c112c4e9bbcd807a498ae03f3da3f6a781091aa21381c8",
+      "roots": [
+        "app"
+      ]
+    },
+    "freecad": {
+      "path": "shared/image_builder/racecar/freecad.tar.gz",
+      "bytes": 1051200122,
+      "sha256": "e0f37f05ab0ad86a4c52ef8888523200da5ef557d6ee8fb5514cbef185236b23",
+      "roots": [
+        "software"
+      ]
+    },
+    "paraview": {
+      "path": "shared/image_builder/racecar/paraview.tar.gz",
+      "bytes": 688574225,
+      "sha256": "2fd7cb3e1155576e3ed56a4a238bdf1b523b7e85611b90f4437c66fb2908ddc8",
+      "upstream_root": "ParaView-5.13.3-MPI-Linux-Python3.10-x86_64",
+      "roots": [
+        "ParaView-5.13.3-MPI-Linux-Python3.10-x86_64"
+      ]
+    },
+    "eval_runtime": {
+      "path": "shared/image_builder/racecar/eval_runtime.tar.gz",
+      "bytes": 57043508,
+      "sha256": "8c13563960854a9935efbf816ebb2946e12bd087266a477e3c93e687214efaea",
+      "roots": [
+        "wheels"
+      ]
+    }
+  },
+  "requirements": [
+    "numpy==2.5.4",
+    "scipy==1.18.1",
+    "shapely==2.2.0",
+    "trimesh==5.1.1",
+    "rtree==1.4.1",
+    "networkx==3.7"
+  ],
+  "apt": [
+    "python3-tk",
+    "libxcb-icccm4",
+    "libxcb-keysyms1",
+    "libxcb-xinput0",
+    "libopengl0",
+    "libglu1-mesa",
+    "wmctrl"
+  ],
+  "freecad_version": "1.1.0",
+  "paraview_version": "5.13.3",
+  "openfoam_version": "5.0"
+}

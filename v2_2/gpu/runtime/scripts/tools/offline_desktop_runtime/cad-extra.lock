@@ -1,0 +1,3 @@
+# CPython 3.12 / Linux x86_64 wheels; existing image NumPy is retained.
+pye57==0.4.19 --hash=sha256:326890c430a8019528e8ce97fb8fb7355aa64fbd41c00c6161a12ff1c86592fa
+pyquaternion==0.9.9 --hash=sha256:e65f6e3f7b1fdf1a9e23f82434334a1ae84f14223eee835190cd2e841f8172ec

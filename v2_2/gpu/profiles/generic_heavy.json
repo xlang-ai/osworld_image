@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "name": "osworld-v22-heavy-generic",
+  "status": "validated",
+  "desktop_edition": "heavy",
+  "ssh_user": "user",
+  "volume_gib": 300,
+  "post_boot": "desktop_ready_v1",
+  "task_assets_included": false,
+  "model_credentials_deployed": false,
+  "blender_version": "5.0.1",
+  "bonsai_version": "0.9.0",
+  "ifcopenshell_version": "0.9.0",
+  "freecad_version": "1.1.4",
+  "freecad_install_directory": "/home/user/.local/share/osworld-apps/freecad-1.1.4",
+  "bubblewrap_version": "bubblewrap 0.6.1",
+  "node_version": "22.16.0",
+  "slicer_version": "5.6.2",
+  "shotcut_version": "26.9.27",
+  "shotcut_snap_revision": "2364",
+  "ffmpeg_version": "4.4.2",
+  "nvidia_driver_version": "595.112.07",
+  "osworld_server_main_sha256": "d27af3b23844db899abb12920a777312e8e48fce933f2719fa2577d6ec21a8c0",
+  "docker_daemon_json_sha256": "298f6d0f47bf47a76c62928b831837c3b18d075bc64865f8a7bd84767543f5f7",
+  "dreamsim_runtime": "/opt/osworld/eval-venvs/dreamsim",
+  "dreamsim_runtime_manifest_sha256": "91f413fccb5e638da5aa38e63d06660142c3e508ba7324f5a183ef289eb25f3a",
+  "cad_eval_python": "/opt/osworld/eval-venvs/cad/bin/python",
+  "open_source_fea": true,
+  "measured_root_used_gib": 159.64,
+  "measured_root_avail_gib": 122.68,
+  "offline_desktop_runtime_receipt": "/opt/osworld/offline-desktop-runtime.json",
+  "offline_desktop_runtime_receipt_sha256": "539c202bd853a60d7e2e69b5b4934105a7b61392a22e849a778983dc4b1c967c",
+  "docker_runtime_receipt": "/opt/osworld/docker-runtime.json",
+  "docker_runtime_receipt_sha256": "4c6a0f3dfbb3da3ee4ef7d19308084e78633e7b0d31663c475ab2e566c6692d2",
+  "speech_runtime_receipt": "/opt/osworld/video-speech.json",
+  "speech_runtime_receipt_sha256": "2bd36f785044ac212d6e5e62efe9efa7ac33b2f1eec8f2af281a4fe96eb5b325",
+  "splat_runtime_receipt": "/opt/osworld/splat-runtime.json",
+  "splat_runtime_receipt_sha256": "5fee0bb8747784926aa755e6bdb09b314f27aa4f0e32e696627b933e0f4a4b08",
+  "knossos_runtime_receipt": "/opt/osworld/knossos-runtime.json",
+  "knossos_runtime_receipt_sha256": "4aa0c04c13a8235c9e791e45b735bb611c1cb24aaef26be62866fc6acf3c50ca",
+  "meeting_runtime_receipt": "/opt/osworld/meeting-runtime.json",
+  "meeting_runtime_receipt_sha256": "925afda248f5344281e476557bf849cf16482ce2791307e45509b7f6c13c4b1b",
+  "musescore_runtime_receipt": "/opt/osworld/musescore-runtime.json",
+  "musescore_runtime_receipt_sha256": "5cdc3b244c2f818fd1557e211823bb8dc7e0a46cb346d4b896d0807d09e16314",
+  "portal_filechooser_receipt": "/opt/osworld/portal-filechooser.json",
+  "portal_filechooser_receipt_sha256": "6c064c8a0c03a4f6d0acf99acfe236a94cf3b18c536259e3f715d74dc03f6890",
+  "obs_runtime_receipt": "/opt/osworld/obs-runtime.json",
+  "obs_runtime_receipt_sha256": "79f1bb1f9f230a87b7b9bd544edc26fbae352c22d277d595866264266b506215",
+  "computer_use_runtime_receipt": "/opt/osworld/computer-use-runtime.json",
+  "computer_use_runtime_receipt_sha256": "1398210ae47f4250e3c654679bca5d0d6cd66a3b8461f5f240cace33f6f6f277",
+  "task2082_runtime_receipt": "/opt/osworld/task2082-runtime.json",
+  "task2082_runtime_receipt_sha256": "a1025f169d08f8eface9b237e361242525bb66f54baced79a561e00ab9ccd30b",
+  "cad_runtime_receipt": "/opt/osworld/cad-runtime.json",
+  "cad_runtime_receipt_sha256": "836039858c91f453311d6a21dd98b9014da1415540b12f8e9e58e35d8949f2c1",
+  "cfd_runtime_receipt": "/opt/osworld/cfd-runtime.json",
+  "cfd_runtime_receipt_sha256": "ef1a6d5f90086de311501ecfddbee156a59506c05318d7fa5660f277c6426fd9",
+  "workplace_runtime_receipt": "/opt/osworld/workplace-runtime.json",
+  "workplace_runtime_receipt_sha256": "181a1af332f30acb3236d15788b6749a163d0bf169555f87257866989024d960",
+  "luanti_runtime_receipt": "/opt/osworld/luanti-runtime.json",
+  "luanti_runtime_receipt_sha256": "c2e68beaae5e9759eec1aaee42c1a6d51623c78e6ea56fc9884001a4d89b7d07",
+  "flightgear_runtime_receipt": "/opt/osworld/flightgear-runtime.json",
+  "flightgear_runtime_receipt_sha256": "3e103452607c4f8ecdc68347bd2a0fc9e78406aaa15f145f1000e26db6728b82",
+  "jaamsim_runtime_receipt": "/opt/osworld/jaamsim-runtime.json",
+  "jaamsim_runtime_receipt_sha256": "4c6a42dc2165327ba9b0f069e8915f42b5f78e4267320aa209c004a780e84ae6",
+  "godot_runtime_receipt": "/opt/osworld/godot-runtime.json",
+  "godot_runtime_receipt_sha256": "3f2307f458d8361d212f7f7baca70a4bd0596e4d7f71787e78bd2076b7234025",
+  "rental_phone_runtime_receipt": "/opt/osworld/rental-phone-runtime.json",
+  "rental_phone_runtime_receipt_sha256": "8afa781821a22bc81b8e701640d017fc205380a285b6fe4306d4764f92b87022",
+  "code_aster_runtime_receipt": "/opt/osworld/code-aster-runtime.json",
+  "code_aster_runtime_receipt_sha256": "5988bcf0037f14fe37f4f2aa7201d0d72e2670d927c1d7f089848b72d41149b5",
+  "opencourant_runtime_receipt": "/opt/osworld/opencourant-runtime.json",
+  "opencourant_runtime_receipt_sha256": "43e0d2c7141fd8e2e72601c7ba4d8112cd874d80e444a0f8c0da444238d964cf",
+  "cadquery_runtime_receipt": "/opt/osworld/cadquery-runtime.json",
+  "cadquery_runtime_receipt_sha256": "bc342616349ecdc04f4285e22713f321880363aa3edd2b7e61702aa419e51706",
+  "base41_runtime_receipt": "/opt/osworld/base41-runtime.json",
+  "base41_runtime_receipt_sha256": "51670f4a14ac7f14c7cad7b11e6b9e51927f60c68cbd70e009fca8ba69bb0cf8",
+  "g1_isaac51_runtime_receipt": "/opt/osworld/g1-isaac51-runtime.json",
+  "g1_isaac51_runtime_receipt_sha256": "c6d6f38de18fd3bfdfd2d4cdf959627048ce70fd6f8787197a808993f13c1691",
+  "microduck_runtime_receipt": "/opt/osworld/microduck-runtime.json",
+  "microduck_runtime_receipt_sha256": "fddc83ae6ff7ad03132b7f081d6c4a3ef0fc41f5101f8768b14351371cff2300",
+  "cascade_runtime_receipt": "/opt/osworld/cascade-runtime.json",
+  "cascade_runtime_receipt_sha256": "086c1f6166f5e90e8ec20484c7571608a97c7d5516cdb9997a696d7fc282b7a6",
+  "racecar_runtime_receipt": "/opt/osworld/racecar-runtime.json",
+  "racecar_runtime_receipt_sha256": "4d6fccb76c9d60d59236f11777775fbd0d2fbaf2d418f6f33ac28c9ee407e0ba",
+  "biopharma_runtime_receipt": "/opt/osworld/biopharma-runtime.json",
+  "biopharma_runtime_receipt_sha256": "0bc6d881e35ed6637e87047141c51607556af886a23d71e5b27f29549bc4e4ad",
+  "openfe_runtime_receipt": "/opt/osworld/openfe-runtime.json",
+  "openfe_runtime_receipt_sha256": "9fae6fc15626c7e0e357c1e7effdb26bb96a12dde9a1488994d9d62005c4753b",
+  "openfoam2512_version": "2512.0-2",
+  "cfd_packages": {
+    "openfoam2512": "2512.0-2",
+    "openfoam2512-common": "2512.0-2",
+    "openfoam2512-tutorials": "2512.0-2",
+    "openfoam2512-dev": "2512.0-2",
+    "openfoam2512-source": "2512.0-2",
+    "openfoam2512-tools": "2512.0-2",
+    "gmsh": "4.8.4+ds2-2build1",
+    "m4": "1.4.18-5ubuntu2",
+    "openbox": "3.6.1-10"
+  },
+  "cad_runtime_versions": {
+    "cadquery-ocp-novtk": "8.0.1.1.0",
+    "cadquery-ocp-proxy": "8.0.1.1.0",
+    "numpy": "1.26.4",
+    "scipy": "1.16.1",
+    "numba": "0.61.2",
+    "llvmlite": "0.44.0"
+  },
+  "speeddreams_version": "2.4.2",
+  "virtualgl_version": "3.1.5",
+  "speeddreams_runtime_receipt": "/opt/osworld/speeddreams-runtime.json",
+  "speeddreams_runtime": {
+    "version": "2.4.2",
+    "source_commit": "664cbcb196cbacbdf96dbc38d9ce2029e47587aa",
+    "data_commit": "dd1cce133c0fd94f8535803fe5fd60ed338fe401",
+    "binary": "/usr/games/speed-dreams-2",
+    "data_dir": "/usr/share/games/speed-dreams-2",
+    "binary_sha256": "d3323e0657409f0a26ea340d71cd0f19a85e531e25d5ead78aab68b79f2eaea0",
+    "data_sha256": "17d07b14c06fdcee10823a0ae7e0049de46a23926590b22c94548bb8a952c407",
+    "launch_prefix": [
+      "/opt/VirtualGL/bin/vglrun",
+      "-d",
+      "egl"
+    ]
+  },
+  "speeddreams_official_race_version": "finish-and-assists-real-time-v1",
+  "speeddreams_official_race_module_sha256": {
+    "/usr/lib/x86_64-linux-gnu/games/speed-dreams-2/lib/librobottools.so": "c37e50184a12d3ead8f6b2e43b8c12b7989d876c49611f93f629f717db25263b",
+    "/usr/lib/x86_64-linux-gnu/games/speed-dreams-2/modules/racing/standardgame.so": "bb9b1fa0f42c1252d3d92c70747bc88b62147f98d287e398e9aefb02bfde3090",
+    "/usr/lib/x86_64-linux-gnu/games/speed-dreams-2/modules/userinterface/legacymenu.so": "adfac52ec8be4d36e081800d9c0573fce290e4bf1eb751920dd99920192b0459"
+  },
+  "robot_engineering_runtime": {
+    "root": "/opt/osworld/task3-047-runtime",
+    "freecad": "1.1.4",
+    "kicad": "10.0.7",
+    "python": "3.12.14",
+    "mujoco": "3.4.0",
+    "coacd": "1.0.14",
+    "matplotlib": "3.10.7",
+    "pandas": "2.3.3",
+    "reportlab": "4.4.4",
+    "pip": "25.2",
+    "kicad_archive": {
+      "url": "https://mirrors.mit.edu/kicad/appimage/stable/kicad-10.0.7-x86_64-lite.AppImage.tar",
+      "bytes": 307956224,
+      "sha256": "3c6067b03e2e6eb7b3e17f63f6d57c2937a19c39d585edd0c0a8d0bebaec8969"
+    },
+    "ngspice": {
+      "version": "36+ds-1ubuntu0.1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/n/ngspice/ngspice_36+ds-1ubuntu0.1_amd64.deb",
+      "bytes": 2352208,
+      "sha256": "8cc35b76ab30b64d7a2ef90a326d9d056b5b2da8917b97e319875adea882a558"
+    }
+  },
+  "eval_venvs": {
+    "biopharma": {
+      "python": "/opt/osworld/eval-venvs/biopharma/bin/python"
+    },
+    "cad": {
+      "python": "/opt/osworld/eval-venvs/cad/bin/python"
+    },
+    "common": {
+      "python": "/opt/osworld/eval-venvs/common/bin/python"
+    },
+    "dreamsim": {
+      "python": "/opt/osworld/eval-venvs/dreamsim/bin/python"
+    },
+    "knossos": {
+      "python": "/opt/osworld/eval-venvs/knossos/bin/python"
+    },
+    "openfe": {
+      "python": "/opt/osworld/eval-venvs/openfe/bin/python"
+    },
+    "task3_013_viewer": {
+      "python": "/opt/osworld/eval-venvs/task3_013_viewer/bin/python"
+    },
+    "task3_017": {
+      "python": "/opt/osworld/eval-venvs/task3_017/bin/python"
+    },
+    "task3_025": {
+      "python": "/opt/osworld/eval-venvs/task3_025/bin/python"
+    },
+    "task3_033": {
+      "python": "/opt/osworld/eval-venvs/task3_033/bin/python"
+    },
+    "task3_037_analysis": {
+      "python": "/opt/osworld/eval-venvs/task3_037_analysis/bin/python"
+    }
+  },
+  "docker_runtime": {
+    "containerd_snapshotter": true,
+    "daemon_json_path": "/etc/docker/daemon.json",
+    "daemon_json_sha256": "298f6d0f47bf47a76c62928b831837c3b18d075bc64865f8a7bd84767543f5f7",
+    "docker_compose_package_version": "2.40.3+ds1-0ubuntu1~22.04.1",
+    "docker_package_version": "29.1.3-0ubuntu3~22.04.2",
+    "fuxa_image": "docker.io/frangoteam/fuxa:1.3.5@sha256:931781ce0557304d5b3b51e3d2ddb180dd2252b5e4b9936be7fd935bf5c62a2a",
+    "fuxa_image_id": "sha256:931781ce0557304d5b3b51e3d2ddb180dd2252b5e4b9936be7fd935bf5c62a2a",
+    "insecure_registries": [
+      "osworld-relay.internal:18090",
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ],
+    "preserved_meeting_images": {
+      "coturn": "sha256:bbefd3e1fdfdc0d58770fe01b581fd8b00d9f3a5580d00acb77cf719a6bc78e3",
+      "jicofo": "sha256:c4c1ad331d4d942bc433e5452d75c25758dab7058e3fe07b970ced54cb7f5e47",
+      "jvb": "sha256:55cf534aa12931c524835269475c1ea63e5e884a43540f9b318378fd080a335c",
+      "prosody": "sha256:a7a58090d93412f7ecd6692330631519833b2e8c8b06ff433089fb54b7149bb2",
+      "web": "sha256:615d9882b7bc2bc0b648fb48c153ce2b9c503f37a15e6aaf4f1c8e40f5cf8ca4"
+    },
+    "preserved_workplace_images": {
+      "onlyoffice": "sha256:fd38f611f1127190be306fa1eb09d5f4ff7d1d2509aef3dd14aa56377915829d",
+      "postgres": "sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297",
+      "workplace_python": "sha256:472e8fb385d6f419c3b63beaff9d99f4e36ad7e3f1e48e79508ccad383ebaaaf"
+    },
+    "schema": "osworld-docker-runtime-v1",
+    "storage_driver": "overlayfs"
+  },
+  "task2082_docker_version": "28.0.1",
+  "workplace_runtime": {
+    "schema": "workplace-runtime-1",
+    "version": 1,
+    "python_runtime_image_id": "sha256:472e8fb385d6f419c3b63beaff9d99f4e36ad7e3f1e48e79508ccad383ebaaaf",
+    "postgres_image": "postgres:16.10-alpine@sha256:029660641a0cfc575b14f336ba448fb8a75fd595d42e1fa316b9fb4378742297",
+    "onlyoffice_image": "onlyoffice/documentserver:9.2.1@sha256:fd38f611f1127190be306fa1eb09d5f4ff7d1d2509aef3dd14aa56377915829d",
+    "nginx_default_service_enabled": false,
+    "postgres_version": "16.10",
+    "onlyoffice_version": "9.2.1",
+    "nginx_version": "1.18.0"
+  },
+  "luanti_version": "5.18.1",
+  "mineclonia_version": "0.124.1",
+  "luanti_runtime": {
+    "luanti_version": "5.18.1",
+    "luanti_commit": "d4692a50d06084b2ad422a8c6b050693563225af",
+    "luajit_commit": "b82d612fe6d4d9901e63cb9fb9d7ddd201b03180",
+    "mineclonia_version": "0.124.1",
+    "mineclonia_commit": "7410cf18a231b4dd094bd90dc534951ef17b4275",
+    "client_binary": "/opt/osworld/luanti/bin/luanti",
+    "server_binary": "/opt/osworld/luanti/bin/luantiserver",
+    "game_dir": "/opt/osworld/luanti/share/luanti/games/mineclonia",
+    "client_binary_sha256": "3d309b3af0fc5c5639880138dfc8c0c8d8f706c696e3f1ace438d67075a23919",
+    "server_binary_sha256": "55bbd38d9099b8dbb64528f4563ccf2e2bc945ecccc6e2c3d6258ae1d84555de",
+    "game_tree_sha256": "c74cc98137ea3ff011f2fb6c2e77ed8dda1f6bf23090d3e29cba7427ff71e564",
+    "game_file_count": 10001,
+    "launch_prefix": [
+      "/opt/VirtualGL/bin/vglrun",
+      "-d",
+      "egl"
+    ]
+  },
+  "musescore_version": "4.7.5",
+  "flightgear_version": "2024.1.7",
+  "jaamsim_version": "2026-08",
+  "godot_version": "4.7.2-stable",
+  "rental_phone_version": "42.0",
+  "code_aster_version": "18.1.17",
+  "code_aster_root": "/opt/osworld/code-aster-18",
+  "opencourant_version": "2612-open_reader",
+  "opencourant_root": "/opt/osworld/opencourant",
+  "cadquery_version": "2.5.2",
+  "cadquery_root": "/opt/osworld/cadquery-runtime",
+  "cadquery_launcher": "/usr/local/bin/cadquery-python",
+  "isaac_sim_version": "6.0.1",
+  "isaaclab_root": "/opt/osworld/isaaclab",
+  "biopharma_eval_python": "/opt/osworld/eval-venvs/biopharma/bin/python",
+  "openfe_python": "/opt/osworld/eval-venvs/openfe/bin/python",
+  "microduck_runtime": "/opt/osworld/microduck-runtime-v1",
+  "cascade_runtime": "/opt/osworld/cascade-runtime-v1",
+  "validation_scope": "From-scratch v2.2 GPU Heavy desktop built via image_builder/v2_2/gpu (generic)."
+}

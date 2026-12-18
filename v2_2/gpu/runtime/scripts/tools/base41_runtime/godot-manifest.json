@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "version": "4.7.2-stable",
+  "template_version": "4.7.2.stable",
+  "repo_id": "xlangai/osworld_v2_2_assets_gated",
+  "repo_type": "dataset",
+  "private": true,
+  "revision": "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a",
+  "install_root": "/opt/godot/4.7.2-stable",
+  "receipt_path": "/opt/osworld/godot-runtime.json",
+  "binary_relpath": "bin/godot",
+  "templates_relpath": "export_templates/4.7.2.stable",
+  "docs_relpath": "docs",
+  "required_template_files": [
+    "linux_release.x86_64",
+    "linux_debug.x86_64"
+  ],
+  "symlinks": [
+    "/usr/local/bin/godot",
+    "/usr/local/bin/godot4"
+  ],
+  "files": {
+    "godot-runtime.tar.zst": {
+      "path": "shared/image_builder/godot/godot-runtime.tar.zst",
+      "bytes": 119669606,
+      "sha256": "f84a756da21562ff94b3344afe27904c059a0b66ac8a9cee222fe615aeac2c87",
+      "archive_root": ".",
+      "files": 1080
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "obs_version": "32.2.2",
+  "flathub": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+  "app": "com.obsproject.Studio",
+  "app_commit": "21b35765922fb5c8b92ccdccedc0d8ca709b12f86a961780350199082da822ef",
+  "runtime": "org.freedesktop.Platform/x86_64/25.08",
+  "runtime_commit": "b7aba340fd291e08bf26442d43a0e4adb6733da5a06d47ff4296a964af40cc8a",
+  "frontend": {
+    "name": "obs-32.2.2-a11y1",
+    "repo_id": "xlangai/osworld_v2_2_assets_gated",
+    "repo_type": "dataset",
+    "revision": "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a",
+    "path": "shared/image_builder/obs/obs-32.2.2-a11y1",
+    "bytes": 6696624,
+    "sha256": "1b0ff0631ee1d249d18a0ad3ea433e8b0d0ba0e95fc11bca65ce784ea5355257",
+    "source_url": "https://github.com/obsproject/obs-studio/releases/download/32.2.2/OBS-Studio-32.2.2-Sources.tar.gz",
+    "source_sha256": "ec81fb66b03e75ddb3076b576f62679c39262e0e9960cef3e17a40dc5d68e6b4",
+    "patch": "obs-alignment-lifetime.patch",
+    "build_sdk": "org.freedesktop.Sdk/x86_64/25.08",
+    "build_sdk_commit": "18fa1be304b09e42dd3606f6d933e2d6a27513dd3aeee1203b2b58d59ad3db71",
+    "license": "GPL-2.0-or-later"
+  },
+  "venvs": {
+    "task3050-desktop": "requirements-3050-desktop.txt",
+    "task3050-companion": "requirements-3050-companion.txt",
+    "task3062-companion": "requirements-3062-companion.txt"
+  }
+}

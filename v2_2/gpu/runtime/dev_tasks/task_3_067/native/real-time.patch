@@ -1,0 +1,171 @@
+diff --git a/src/interfaces/osworld3067.h b/src/interfaces/osworld3067.h
+new file mode 100644
+index 0000000..03b0679
+--- /dev/null
++++ b/src/interfaces/osworld3067.h
+@@ -0,0 +1,11 @@
++#ifndef OSWORLD3067_H
++#define OSWORLD3067_H
++
++#include <cstdlib>
++
++inline bool osworld3067RealTime()
++{
++    return std::getenv("OSWORLD_3067_OFFICIAL") && std::getenv("OSWORLD_3067_REAL_TIME");
++}
++
++#endif
+diff --git a/src/modules/racing/standardgame/racecars.cpp b/src/modules/racing/standardgame/racecars.cpp
+index ee42d13..4357993 100644
+--- a/src/modules/racing/standardgame/racecars.cpp
++++ b/src/modules/racing/standardgame/racecars.cpp
+@@ -43,6 +43,7 @@
+ #include "raceupdate.h"
+ #include "raceresults.h"
+ #include "racecars.h"
++#include <osworld3067.h>
+ 
+ int ghostcarActive;
+ double ghostcarTimeOffset;
+@@ -614,7 +615,8 @@ ReCarsManageCar(tCarElt *car, bool& bestLapChanged)
+                     msg[sizeof(msg)-1] = 0; // Some snprintf implementations fail to do so.
+                     ReSituation::self().setRaceMessage(msg, 5);
+                     GfLogInfo("%s entering in pit slot.\n", car->_name);
+-                    if (car->robot->rbPitCmd(car->robot->index, car, s) == ROB_PIT_MENU) {
++                    if (car->robot->rbPitCmd(car->robot->index, car, s) == ROB_PIT_MENU
++                        && !osworld3067RealTime()) {
+                         // the pit cmd is modified by menu.
+                         reCarsSchedulePitMenu(car);
+                     } else {
+diff --git a/src/modules/racing/standardgame/racemain.cpp b/src/modules/racing/standardgame/racemain.cpp
+index d13ef0e..be606ff 100644
+--- a/src/modules/racing/standardgame/racemain.cpp
++++ b/src/modules/racing/standardgame/racemain.cpp
+@@ -38,6 +38,7 @@
+ #include "racesituation.h"
+ #include "raceinit.h"
+ #include "racecars.h"
++#include <osworld3067.h>
+ #include "raceupdate.h"
+ #include "raceresults.h"
+ #include "racestate.h"
+@@ -919,6 +920,8 @@ ReRaceRealStart(void)
+     ReUI().onRaceStarted();
+     if (std::getenv("OSWORLD_3067_OFFICIAL"))
+         GfLogInfo("OSWorld 3-067: official finish enabled\n");
++    if (osworld3067RealTime())
++        GfLogInfo("OSWorld 3-067: 1x engine enabled\n");
+ 
+     // And go on looping the race state automaton.
+     return RM_SYNC | RM_NEXT_STEP;
+@@ -1076,7 +1079,8 @@ ReRaceEnd(void)
+ 
+     ReShutdownUpdaters();
+ 
+-    const bool saveOfficialFinish = ReOfficialDistanceComplete(ReInfo->s);
++    const bool saveOfficialResult = ReOfficialDistanceComplete(ReInfo->s)
++        || (osworld3067RealTime() && ReInfo->s->_raceType == RM_TYPE_RACE);
+ 
+     ReUI().onRaceFinishing();
+ 
+@@ -1111,7 +1115,7 @@ ReRaceEnd(void)
+     if (bEndOfSession)
+     {
+         ReCalculateClassPoints (ReInfo->_reRaceName);
+-        if (saveOfficialFinish && GfParmWriteFile(NULL, results, "Results") != 0)
++        if (saveOfficialResult && GfParmWriteFile(NULL, results, "Results") != 0)
+             GfLogError("OSWorld 3-067: official result write failed\n");
+     }
+ 
+diff --git a/src/modules/racing/standardgame/racesituation.cpp b/src/modules/racing/standardgame/racesituation.cpp
+index 9564683..9b55a93 100644
+--- a/src/modules/racing/standardgame/racesituation.cpp
++++ b/src/modules/racing/standardgame/racesituation.cpp
+@@ -43,6 +43,7 @@
+ 
+ #include "racecars.h"
+ #include "racesituation.h"
++#include <osworld3067.h>
+ 
+ #include "raceresults.h"
+ #include "racemessage.h"
+@@ -119,6 +120,9 @@ void ReSituation::setDisplayMode(unsigned bfDispMode)
+ 
+ void ReSituation::accelerateTime(double fMultFactor)
+ {
++    if (osworld3067RealTime())
++        return;
++
+     if (_pReInfo->_reTimeMult > 0.0)
+         _pReInfo->_reTimeMult *= fMultFactor;
+     else
+diff --git a/src/modules/userinterface/legacymenu/racescreens/racerunningmenus.cpp b/src/modules/userinterface/legacymenu/racescreens/racerunningmenus.cpp
+index 6638db0..8d4e05d 100644
+--- a/src/modules/userinterface/legacymenu/racescreens/racerunningmenus.cpp
++++ b/src/modules/userinterface/legacymenu/racescreens/racerunningmenus.cpp
+@@ -36,6 +36,7 @@
+ 
+ #include "legacymenu.h"
+ #include "racescreens.h"
++#include <osworld3067.h>
+ 
+ 
+ static void	*rmScreenHandle = 0;
+@@ -619,21 +620,38 @@ rmOpenHelpScreen(void * /* dummy */)
+ 	GfuiHelpScreen(rmScreenHandle, RmBackToRaceHookInit());
+ }
+ 
++static void
++rmRetireRace(void *)
++{
++    if (!rmPreRacePause)
++        LmRaceEngine().skipRaceSession();
++}
++
+ static void
+ rmAddKeys()
+ {
+     GfuiMenuDefaultKeysAdd(rmScreenHandle);
+ 
+-    GfuiAddKey(rmScreenHandle, GFUIK_F1,  "Help", NULL, rmOpenHelpScreen, NULL);
+-
+-    GfuiAddKey(rmScreenHandle, '-', "Slow down time",    NULL, rmTimeSlowDown, NULL);
+-    GfuiAddKey(rmScreenHandle, '+', "Accelerate time",   NULL, rmTimeAccelerate, NULL);
+-    GfuiAddKey(rmScreenHandle, '.', "Restore real time", NULL, rmTimeRestore, NULL);
+-
+-    GfuiAddKey(rmScreenHandle, 'p', "Pause Race",        (void*)0, rmRacePause, NULL);
+-    GfuiAddKey(rmScreenHandle, GFUIK_ESCAPE,  "Stop current race", NULL, rmStateStop, NULL);
++    const bool realTime = osworld3067RealTime();
++    if (realTime)
++    {
++        GfuiRemoveKey(rmScreenHandle, GFUIK_F1, "Help");
++        GfuiAddKey(rmScreenHandle, GFUIK_F9, GFUIM_SHIFT, "Retire and save classification",
++                   NULL, rmRetireRace, NULL);
++        GfLogInfo("OSWorld 3-067: real-time controls enabled\n");
++    }
++    else
++    {
++        GfuiAddKey(rmScreenHandle, GFUIK_F1, "Help", NULL, rmOpenHelpScreen, NULL);
++        GfuiAddKey(rmScreenHandle, '-', "Slow down time", NULL, rmTimeSlowDown, NULL);
++        GfuiAddKey(rmScreenHandle, '+', "Accelerate time", NULL, rmTimeAccelerate, NULL);
++        GfuiAddKey(rmScreenHandle, '.', "Restore real time", NULL, rmTimeRestore, NULL);
++        GfuiAddKey(rmScreenHandle, 'p', "Pause Race", NULL, rmRacePause, NULL);
++        GfuiAddKey(rmScreenHandle, GFUIK_ESCAPE, "Stop current race", NULL, rmStateStop, NULL);
++    }
+     GfuiAddKey(rmScreenHandle, 'q', GFUIM_ALT, "Quit (without saving)", NULL, rmStateExit, NULL);
+-    GfuiAddKey(rmScreenHandle, ' ', "Skip pre-start",    (void*)0, rmSkipPreStart, NULL);
++    if (!realTime)
++        GfuiAddKey(rmScreenHandle, ' ', "Skip pre-start", NULL, rmSkipPreStart, NULL);
+ 
+     GfuiAddKey(rmScreenHandle, '>', "SFX volume up", NULL, rmVolumeUp, NULL);
+     GfuiAddKey(rmScreenHandle, '<', "SFX volume down", NULL, rmVolumeDown, NULL);
+@@ -642,7 +660,8 @@ rmAddKeys()
+ 	// WARNING: Sure this won't work with multi-threading On/Auto ...
+     //GfuiAddKey(rmScreenHandle, '0', "One step simulation",    (void*)1, rmOneStep, NULL);
+ 
+-    GfuiAddKey(rmScreenHandle, 'c', "Movie capture (if enabled)", (void*)0, rmToggleMovieCapture, NULL);
++    if (!realTime)
++        GfuiAddKey(rmScreenHandle, 'c', "Movie capture (if enabled)", NULL, rmToggleMovieCapture, NULL);
+     GfuiAddKey(rmScreenHandle, 'o', "Hide / Show mouse cursor",   (void*)0, rmHideShowMouseCursor, NULL);
+ }
+ 

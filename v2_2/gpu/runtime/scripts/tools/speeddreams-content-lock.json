@@ -1,0 +1,39 @@
+{
+  "engine": {
+    "version": "2.4.2",
+    "url": "https://files.speed-dreams.net/public/f3662bd9ebf6aca2c990a464cad651cb",
+    "sha256": "1cbb4a781d0644d325a2d10bcd8e363113faaf4ea749198df8302a01639b1fbe",
+    "filename": "speed-dreams-2.4.2-jammy.deb",
+    "size_bytes": 4107626
+  },
+  "base_data": {
+    "version": "2.4.2",
+    "url": "https://files.speed-dreams.net/public/796b5cc8e16a970f595b1b23c9e9dc2b",
+    "sha256": "de38e166bc469ceaf59d350b9a67ca72b90d912d0adf9d16ebb24505c92fec0c",
+    "filename": "speed-dreams-data-2.4.2.deb",
+    "size_bytes": 108228450
+  },
+  "track": {
+    "directory": "nordschleife",
+    "url": "https://files.speed-dreams.net/public/e63e9d3905ec84fe3ba16af3b10eb3ec",
+    "license": "Free Art License",
+    "sha256": "82a0345f30f59a6e2a43447c30208f507b34122cd4deadfcd6594665b5053293",
+    "filename": "nordschleife.zip",
+    "size_bytes": 32524794
+  },
+  "car": {
+    "directory": "mpa12-murasama",
+    "url": "https://files.speed-dreams.net/public/5d43ee971a986fcf69e04ab92794f9cc",
+    "license": "Free Art License",
+    "sha256": "83fab875f885066a2c9af2ea554088d490be301491d652626b583b09190c96c2",
+    "filename": "mpa12-murasama.zip",
+    "size_bytes": 71990830
+  },
+  "virtualgl": {
+    "version": "3.1.5",
+    "url": "https://github.com/VirtualGL/virtualgl/releases/download/3.1.5/virtualgl_3.1.5_amd64.deb",
+    "sha256": "df3f7788ce41b182a47c0d298e5cd6d2d63579522cb41825970b7726e825485e",
+    "filename": "virtualgl_3.1.5_amd64.deb",
+    "size_bytes": 1721678
+  }
+}

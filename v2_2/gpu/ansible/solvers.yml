@@ -1,0 +1,48 @@
+p1_solvers:
+  code_aster:
+    version: "18.1.17"
+    install_root: /opt/osworld/code-aster-18
+    compat_symlink: /opt/osworld/task_3_080/aster
+    receipt_path: /opt/osworld/code-aster-runtime.json
+    repo_id: "{{ lookup('env', 'OSWORLD_CODE_ASTER_HF_REPO') | default('xlangai/osworld_v2_2_assets_gated', true) }}"
+    revision: "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a"
+    path: "shared/image_builder/cad/code_aster_runtime.tar.gz"
+    filename: "code_aster_runtime.tar.gz"
+    bytes: 438531102
+    sha256: "3b73ee4feaab290bc4c2a7147a8a056821878563e52694aed4c973140af1d026"
+
+  opencourant:
+    version: "2612-open_reader"
+    install_root: /opt/osworld/opencourant
+    compat_symlink: /opt/osworld/opencourant-2612
+    receipt_path: /opt/osworld/opencourant-runtime.json
+    repo_id: "{{ lookup('env', 'OSWORLD_OPENCOURANT_HF_REPO') | default('xlangai/osworld_v2_2_assets_gated', true) }}"
+    revision: "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a"
+    path: "shared/image_builder/cad/opencourant-open-reader-linux64-2612.tar.gz"
+    filename: "opencourant-open-reader-linux64-2612.tar.gz"
+    bytes: 29221968
+    sha256: "29c7a069947db53b53233f27d5c15ce663803d5cd3a0f0b49c9f3ca1f1d288e5"
+    py310_deps:
+      path: "shared/image_builder/cad/opencourant-py310-deps.tar.gz"
+      filename: "opencourant-py310-deps.tar.gz"
+      bytes: 252483
+      sha256: "c0e65a558677620e5aae04072db0d6162f874f7e997171b90f1ef34c14312788"
+      site_dir: /opt/osworld/task_3_053-py310
+      pth_file: /usr/local/lib/python3.10/dist-packages/osworld-task_3_053-py310.pth
+      packages:
+        openpyxl: "3.1.5"
+        et-xmlfile: "2.0.0"
+
+  cadquery:
+    version: "2.5.2"
+    ocp_version: "8.0.1.1"
+    install_root: /opt/osworld/cadquery-runtime
+    compat_symlink: /opt/osworld/task3087-cad-runtime
+    launcher: /usr/local/bin/cadquery-python
+    receipt_path: /opt/osworld/cadquery-runtime.json
+    repo_id: "{{ lookup('env', 'OSWORLD_CADQUERY_HF_REPO') | default('xlangai/osworld_v2_2_assets_gated', true) }}"
+    revision: "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a"
+    path: "shared/image_builder/cad/cad_wheelhouse.tar.gz"
+    filename: "cad_wheelhouse.tar.gz"
+    bytes: 215466053
+    sha256: "3dc7b63cc3206949d363b609dc3c670f0db3646479269df2600b43f1c45b9373"

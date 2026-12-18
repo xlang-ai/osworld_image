@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "version": "2024.1.7",
+  "repo_id": "xlangai/osworld_v2_2_assets_gated",
+  "repo_type": "dataset",
+  "private": true,
+  "revision": "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a",
+  "install_root": "/opt/osworld/flightgear-2024.1.7",
+  "receipt_path": "/opt/osworld/flightgear-runtime.json",
+  "appdir_relpath": "appdir",
+  "apprun_relpath": "appdir/AppRun",
+  "fgdata_relpath": "fgdata",
+  "required_fgdata_files": [
+    "Airports/apt.dat.gz"
+  ],
+  "required_fgdata_dirs": [
+    "Video"
+  ],
+  "files": {
+    "flightgear-2024.1.7-linux-amd64.AppImage": {
+      "path": "shared/image_builder/flightgear/flightgear-2024.1.7-linux-amd64.AppImage",
+      "bytes": 328976888,
+      "sha256": "14a1830928674699112b9d66ea9ea47268a6abd9a1f5820cb3d298e13402b91c"
+    },
+    "FlightGear-2024.1.7-data.txz": {
+      "path": "shared/image_builder/flightgear/FlightGear-2024.1.7-data.txz",
+      "bytes": 1884794044,
+      "sha256": "46e831109911a067f34b7b14d01f8a2fce8a783c84738e8e203760ceb3406ac4"
+    }
+  }
+}

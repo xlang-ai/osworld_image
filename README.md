@@ -12,6 +12,7 @@ Supported build targets:
 - VMware Workstation VM, derived from the OSWorld VMX on Hugging Face
 - Docker XFCE base image, derived from the OSWorld qcow2 rootfs
 - Docker XFCE update image, derived from the Docker base image and the same Ansible delta
+- **OSWorld v2.2 GPU Heavy desktop image (`v2_2/gpu/`)**, derived from public OSWorld v2.1 (`ami-01017272139e01feb` / v2.1 `.qcow2`) — see [`v2_2/gpu/EXTERNAL_BUILD_GUIDE.md`](v2_2/gpu/EXTERNAL_BUILD_GUIDE.md) and [`v2_2/gpu/README.md`](v2_2/gpu/README.md)
 
 See [docs/usage.md](docs/usage.md) for more detailed usage notes.
 See [Zotero image parity](docs/zotero-image-parity.md) for the August 25 snap fix and focused validation commands.

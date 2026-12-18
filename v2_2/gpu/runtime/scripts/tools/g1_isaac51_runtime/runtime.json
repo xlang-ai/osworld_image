@@ -1,0 +1,29 @@
+{
+  "schema": "g1-stair-runtime-v1",
+  "root": "/opt/osworld/g1-stairs-runtime-v1",
+  "python": "3.11",
+  "isaaclab_commit": "5c2ec81cb17532d32f7922dd7fcaae40d123b71a",
+  "packages": {
+    "isaacsim": "5.1.0.0",
+    "torch": "2.7.0",
+    "numpy": "1.26.0",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.23.1",
+    "mujoco": "3.3.7",
+    "trimesh": "4.5.1",
+    "rsl-rl-lib": "3.0.1",
+    "PyYAML": "6.0.2",
+    "imageio": "2.37.0",
+    "imageio-ffmpeg": "0.6.0",
+    "scipy": "1.15.3",
+    "tensorboard": "2.21.0",
+    "gymnasium": "1.2.0"
+  },
+  "physics_dt_s": 0.002,
+  "control_hz": 50,
+  "expected_gpu": "NVIDIA L4",
+  "minimum_install_free_gib": 35,
+  "minimum_evaluation_free_gib": 2,
+  "dependency_lock_sha256": "92d8ae380432de52ba1ad35803ced352c1776031fed8796434e7d428f950dedb",
+  "isaaclab_compat_patch_sha256": "b13ba7d48ba55eaf261b4947c6d073d0d669690feef2b7029e5ee5dc863cdf1e"
+}
