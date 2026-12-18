@@ -242,6 +242,15 @@ def test_heavy_21_compat_and_cpu_host_safety():
     assert "/etc/X11/xorg.conf.d/10-dummy.conf" in check_py
     assert "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json" in check_py
     assert 'Driver "nvidia"' not in core + common + full
+    assert 'Option "AutoAddGPU" "false"' in core
+    assert 'Option "AutoBindGPU" "false"' in core
+    assert 'Screen 0 "DummyScreen"' in core
+    assert "AutoAddGPU" in check_py and "modesetting" in check_py
+    import cold
+
+    gpu_script = cold.build_cold_script(cpu=False)
+    assert "test -e /dev/dri/card0" in gpu_script
+    assert "systemctl restart gdm" in gpu_script
 
 
 def test_seal_configures_cross_family_netplan_and_wait_online():

@@ -38,4 +38,22 @@ UNIT
 chmod 0644 /etc/systemd/system/nvidia-persistenced.service.d/10-require-gpu.conf
 # Prevent ubuntu-drivers-common gpu-manager from auto-rewriting Xorg to the NVIDIA X11 driver.
 systemctl mask gpu-manager.service 2>/dev/null || true
+# Replace v2.1's legacy /etc/X11/xorg.conf (which lacked AutoAddGPU/AutoBindGPU=false and
+# carried an orphan modesetting Card0 / nonexistent Device0) so rootless Xorg under gdm3
+# binds deterministically to /etc/X11/xorg.conf.d/10-dummy.conf even when nvidia-persistenced
+# initializes /dev/dri/card0 before user@1000.service starts. Keeps nvidia_drm enabled for
+# CUDA/EGL/Vulkan offscreen rendering.
+cat >/etc/X11/xorg.conf <<'XORG'
+Section "ServerFlags"
+    Option "MaxClients" "2048"
+    Option "AutoAddGPU" "false"
+    Option "AutoBindGPU" "false"
+EndSection
+
+Section "ServerLayout"
+    Identifier "OSWorldDummyLayout"
+    Screen 0 "DummyScreen" 0 0
+EndSection
+XORG
+chmod 0644 /etc/X11/xorg.conf
 systemctl daemon-reload

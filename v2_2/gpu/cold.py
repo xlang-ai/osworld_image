@@ -74,7 +74,22 @@ EXPECTED_SHOTCUT_REV=2364 bash -s <<'COMPAT_CHECK'
             + "\nSLICER_CHECK\n"
         )
     else:
-        probe = "python3 -I -B /usr/local/share/osworld-check/check.py\n"
+        probe = """nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
+test -e /dev/dri/card0
+# Deterministic Xorg/nvidia_drm boot-race regression gate: restart gdm after
+# /dev/dri/card0 is already present and verify desktop + osworld recover cleanly.
+systemctl restart gdm
+systemctl restart osworld
+for i in {1..60}; do
+    if curl -fs http://localhost:5000/platform && pgrep -x gnome-shell &&
+        runuser -u user -- env DISPLAY=:0 xdpyinfo 2>/dev/null | grep -q 1920x1080; then break; fi
+    sleep 2
+done
+runuser -u user -- env DISPLAY=:0 xdpyinfo | grep "1920x1080"
+pgrep -x gnome-shell
+curl -fsS http://localhost:5000/platform
+python3 -I -B /usr/local/share/osworld-check/check.py
+"""
     return preflight + probe
 
 

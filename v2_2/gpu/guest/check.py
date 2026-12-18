@@ -118,10 +118,16 @@ if "--seal" not in sys.argv:
 if "dummy" not in Path("/etc/X11/xorg.conf.d/10-dummy.conf").read_text():
     raise RuntimeError("Missing dummy Xorg driver config")
 xorg_conf = Path("/etc/X11/xorg.conf")
-if xorg_conf.exists() and re.search(
-    r'Driver\s+"nvidia"', xorg_conf.read_text(), re.IGNORECASE
-):
-    raise RuntimeError("Unexpected NVIDIA Xorg driver in /etc/X11/xorg.conf")
+if not xorg_conf.exists():
+    raise RuntimeError("Missing /etc/X11/xorg.conf")
+xorg_text = xorg_conf.read_text()
+for needle in ('Option "AutoAddGPU" "false"', 'Option "AutoBindGPU" "false"'):
+    if needle not in xorg_text:
+        raise RuntimeError(f"Missing {needle!r} in /etc/X11/xorg.conf")
+for cfg in [xorg_conf, *sorted(Path("/etc/X11/xorg.conf.d").glob("*.conf"))]:
+    cfg_text = cfg.read_text()
+    if re.search(r'Driver\s+"(?:nvidia|modesetting)"', cfg_text, re.IGNORECASE):
+        raise RuntimeError(f"Unexpected nvidia/modesetting Xorg driver in {cfg}")
 if ed["run"]("curl", "-fsS", "http://127.0.0.1:5000/platform").strip() != "Linux":
     raise RuntimeError("OSWorld server unavailable")
 gpu = ed["run"](
