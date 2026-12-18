@@ -1,15 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 SYSTEM_PYTHON=python3
-BASE41_HELPERS=base41_runtime/helpers.py
-JAAMSIM_MANIFEST=base41_runtime/jaamsim-manifest.json
+MANIFEST_HELPERS=app_manifests/helpers.py
+JAAMSIM_MANIFEST=app_manifests/jaamsim-manifest.json
 JAAMSIM_ROOT=/opt/osworld/jaamsim-2026-08
 JAAMSIM_LAUNCHER=/usr/local/bin/jaamsim
 JAAMSIM_RECEIPT=/opt/osworld/jaamsim-runtime.json
 JAAMSIM_ARCHIVE_PATH=../../assets/jaamsim
 JAAMSIM_STAGE=$(mktemp -d)
 JAAMSIM_UNPACK="$JAAMSIM_STAGE/unpacked"
-"$SYSTEM_PYTHON" -I -B "$BASE41_HELPERS" safe-extract-tar \
+"$SYSTEM_PYTHON" -I -B "$MANIFEST_HELPERS" safe-extract-tar \
   --archive "$JAAMSIM_ARCHIVE_PATH" --dest "$JAAMSIM_UNPACK"
 
 test -f "${JAAMSIM_UNPACK}/OpenJDK21U-jre.tar.gz" || { echo "JaamSim runtime archive missing OpenJDK21U-jre.tar.gz" >&2; exit 1; }
@@ -42,10 +42,10 @@ EOF
 chown root:root "$JAAMSIM_LAUNCHER"
 chmod 0755 "$JAAMSIM_LAUNCHER"
 
-"$SYSTEM_PYTHON" -I -B "$BASE41_HELPERS" write-jaamsim-receipt \
+"$SYSTEM_PYTHON" -I -B "$MANIFEST_HELPERS" write-jaamsim-receipt \
   --manifest "$JAAMSIM_MANIFEST" --target "$JAAMSIM_RECEIPT"
 chown root:root "$JAAMSIM_RECEIPT"
 chmod 0644 "$JAAMSIM_RECEIPT"
 
-"$SYSTEM_PYTHON" -I -B "$BASE41_HELPERS" validate-jaamsim \
+"$SYSTEM_PYTHON" -I -B "$MANIFEST_HELPERS" validate-jaamsim \
   --manifest "$JAAMSIM_MANIFEST" --root "$JAAMSIM_ROOT" --receipt "$JAAMSIM_RECEIPT" --launcher "$JAAMSIM_LAUNCHER" --expected-uid 0

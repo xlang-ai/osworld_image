@@ -6,13 +6,13 @@ if [[ "$(id -u)" -ne 0 ]]; then
     exit 1
 fi
 
-: "${TASK3019_SOURCE_ARCHIVE:?Set TASK3019_SOURCE_ARCHIVE to the pinned Scratch source tar.gz}"
-: "${TASK3019_SOURCE_SHA256:?Set TASK3019_SOURCE_SHA256}"
-: "${TASK3019_SMOKE_SB3:?Set TASK3019_SMOKE_SB3}"
-: "${TASK3019_SMOKE_SHA256:?Set TASK3019_SMOKE_SHA256}"
-: "${TASK3019_RENDERER_HTML:?Set TASK3019_RENDERER_HTML}"
-: "${TASK3019_RENDERER_MJS:?Set TASK3019_RENDERER_MJS}"
-: "${TASK3019_PROBE_SCRIPT:?Set TASK3019_PROBE_SCRIPT}"
+: "${SCRATCH_SOURCE_ARCHIVE:?Set SCRATCH_SOURCE_ARCHIVE to the pinned Scratch source tar.gz}"
+: "${SCRATCH_SOURCE_SHA256:?Set SCRATCH_SOURCE_SHA256}"
+: "${SCRATCH_SMOKE_SB3:?Set SCRATCH_SMOKE_SB3}"
+: "${SCRATCH_SMOKE_SHA256:?Set SCRATCH_SMOKE_SHA256}"
+: "${SCRATCH_RENDERER_HTML:?Set SCRATCH_RENDERER_HTML}"
+: "${SCRATCH_RENDERER_MJS:?Set SCRATCH_RENDERER_MJS}"
+: "${SCRATCH_PROBE_SCRIPT:?Set SCRATCH_PROBE_SCRIPT}"
 
 SCRATCH_COMMIT="b4a7764322d4018dff916df75a042ba578bcf2a2"
 SCRATCH_VERSION="15.2.0"
@@ -22,8 +22,8 @@ PLAYWRIGHT_VERSION="1.55.0"
 INSTALL_ROOT="/opt/osworld/task_3_019"
 SOURCE_ROOT="/usr/src/osworld-scratch-editor-${SCRATCH_COMMIT}"
 
-printf '%s  %s\n' "${TASK3019_SOURCE_SHA256}" "${TASK3019_SOURCE_ARCHIVE}" | sha256sum -c -
-printf '%s  %s\n' "${TASK3019_SMOKE_SHA256}" "${TASK3019_SMOKE_SB3}" | sha256sum -c -
+printf '%s  %s\n' "${SCRATCH_SOURCE_SHA256}" "${SCRATCH_SOURCE_ARCHIVE}" | sha256sum -c -
+printf '%s  %s\n' "${SCRATCH_SMOKE_SHA256}" "${SCRATCH_SMOKE_SB3}" | sha256sum -c -
 
 find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*google*' \
     ! -name '*.disabled' -exec mv '{}' '{}.disabled' \; || true
@@ -52,7 +52,7 @@ test "$(node --version)" = "v${NODE_VERSION}"
 
 rm -rf "${SOURCE_ROOT}" "${INSTALL_ROOT}"
 install -d -m 0755 "${SOURCE_ROOT}" "${INSTALL_ROOT}/web"
-tar -xzf "${TASK3019_SOURCE_ARCHIVE}" --strip-components=1 -C "${SOURCE_ROOT}"
+tar -xzf "${SCRATCH_SOURCE_ARCHIVE}" --strip-components=1 -C "${SOURCE_ROOT}"
 test "$(tr -d '[:space:]' < "${SOURCE_ROOT}/.nvmrc")" = "${NODE_VERSION}"
 test "$(node -p "require('${SOURCE_ROOT}/packages/scratch-gui/package.json').version")" = "${SCRATCH_VERSION}"
 
@@ -79,10 +79,10 @@ install -m 0644 packages/scratch-storage/dist/web/scratch-storage.js "${INSTALL_
 install -m 0644 packages/scratch-svg-renderer/dist/web/scratch-svg-renderer.js "${INSTALL_ROOT}/web/scratch-svg-renderer.js"
 install -m 0644 packages/scratch-render/dist/web/scratch-render.js "${INSTALL_ROOT}/web/scratch-render.js"
 install -m 0644 packages/scratch-vm/dist/web/scratch-vm.js "${INSTALL_ROOT}/web/scratch-vm.js"
-install -m 0644 "${TASK3019_RENDERER_HTML}" "${INSTALL_ROOT}/renderer.html"
-install -m 0755 "${TASK3019_RENDERER_MJS}" "${INSTALL_ROOT}/render_project.mjs"
-install -m 0755 "${TASK3019_PROBE_SCRIPT}" "${INSTALL_ROOT}/check_runtime.py"
-install -m 0644 "${TASK3019_SMOKE_SB3}" "${INSTALL_ROOT}/smoke.sb3"
+install -m 0644 "${SCRATCH_RENDERER_HTML}" "${INSTALL_ROOT}/renderer.html"
+install -m 0755 "${SCRATCH_RENDERER_MJS}" "${INSTALL_ROOT}/render_project.mjs"
+install -m 0755 "${SCRATCH_PROBE_SCRIPT}" "${INSTALL_ROOT}/check_runtime.py"
+install -m 0644 "${SCRATCH_SMOKE_SB3}" "${INSTALL_ROOT}/smoke.sb3"
 
 export PATH="${SYSTEM_PATH}"
 RUNTIME_NODE="$(node --version | sed 's/^v//')"
@@ -127,7 +127,7 @@ manifest = {
 PY
 
 python3 "${INSTALL_ROOT}/check_runtime.py" --runtime "${INSTALL_ROOT}" \
-    --output /tmp/task3019-probe.json --allow-candidate
+    --output /tmp/scratch-probe.json --allow-candidate
 python3 - "${INSTALL_ROOT}/runtime-manifest.json" <<'PY'
 import json, pathlib, sys
 path = pathlib.Path(sys.argv[1])
@@ -144,4 +144,4 @@ rm -rf "${SOURCE_ROOT}/node_modules" "${SOURCE_ROOT}/packages/scratch-gui/build"
     "${SOURCE_ROOT}/packages/scratch-render/dist" "${SOURCE_ROOT}/packages/scratch-vm/dist"
 chmod -R a+rX "${INSTALL_ROOT}" "${SOURCE_ROOT}"
 rm -rf "${BUILD_NODE}" "${node_archive}"
-echo "Task 3-019 pinned Scratch runtime provisioning passed."
+echo "Pinned Scratch runtime provisioning passed."

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build the shared-image DreamSim CPU runtime used by task 3-016 D/A metrics.
+# Build the shared-image DreamSim CPU runtime.
 #
 # Run as root on a base-image builder, never on a task VM:
-#   provision_dreamsim_runtime.sh /path/to/dir-containing-task_3_016
+#   provision_dreamsim_runtime.sh /path/to/dir-containing-dreamsim_eval
 #
 # Installs a standalone CPython 3.12 (scipy 1.16 needs >= 3.11; the system
 # Python is 3.10) with the pinned requirements into /opt/osworld/eval-venvs/
@@ -13,8 +13,8 @@
 # Also installs acl and python3-venv so Twin Dial setup needs no apt.
 set -euo pipefail
 
-TASK_PARENT=$(realpath "$1")
-TASK="$TASK_PARENT/task_3_016"
+METRICS=$(realpath "$1")
+METRIC_DIR="$METRICS/dreamsim_eval"
 ROOT=/opt/osworld/eval-venvs/dreamsim
 MANIFEST=/opt/osworld/eval-venvs/dreamsim.manifest.json
 PYTHON_SERIES=3.12
@@ -23,7 +23,7 @@ export UV_PYTHON_INSTALL_DIR="$BUILD/python" UV_CACHE_DIR="$BUILD/uv-cache"
 export HOME="$BUILD/home" XDG_CACHE_HOME="$BUILD/home/.cache"
 export PYTHONDONTWRITEBYTECODE=1
 
-test -f "$TASK/requirements-eval.txt"
+test -f "$METRIC_DIR/requirements-eval.txt"
 test ! -e "$ROOT" && test ! -e "$MANIFEST"
 mkdir -p "$BUILD/home" "$(dirname "$ROOT")"
 
@@ -44,7 +44,7 @@ rm -f "$ROOT"/lib/python3.12/EXTERNALLY-MANAGED
 PIP=("$UV" pip install --python "$ROOT/bin/python" --no-compile)
 "${PIP[@]}" --index-url https://download.pytorch.org/whl/cpu \
   torch==2.5.1 torchvision==0.20.1
-"${PIP[@]}" -r "$TASK/requirements-eval.txt"
+"${PIP[@]}" -r "$METRIC_DIR/requirements-eval.txt"
 
 # Official weights, fetched once by DreamSim itself into the measured cache.
 "$ROOT/bin/python" -B - "$ROOT/weights" <<'EOF'
@@ -58,13 +58,13 @@ EOF
 
 # Offline smoke through the task's own metric code: no network namespace.
 unshare -n env HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-  "$ROOT/bin/python" -B - "$TASK_PARENT" "$ROOT/weights" <<'EOF'
+  "$ROOT/bin/python" -B - "$METRICS" "$ROOT/weights" <<'EOF'
 import json, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, sys.argv[1])
-from task_3_016.dreamsim_metric import DreamSimDistance
+from dreamsim_eval.dreamsim_metric import DreamSimDistance
 
 a = Image.new("RGB", (1024, 1024), "white")
 b = a.copy()
@@ -79,7 +79,7 @@ find "$ROOT" -name __pycache__ -type d -prune -exec rm -rf {} +
 chown -R root:root "$ROOT"
 chmod -R a+rX,go-w "$ROOT"
 
-python3 -B "$TASK/eval_runtime.py" --output "$MANIFEST"
+python3 -B "$METRIC_DIR/eval_runtime.py" --output "$MANIFEST"
 chmod 644 "$MANIFEST"
 python3 -B - "$MANIFEST" <<'EOF'
 import json, sys

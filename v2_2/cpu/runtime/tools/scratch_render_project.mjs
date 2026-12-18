@@ -79,7 +79,7 @@ let server;
 try {
   server = await serve(files);
   const port = server.address().port;
-  const chrome = process.env.TASK3019_CHROME || '/usr/bin/google-chrome';
+  const chrome = process.env.SCRATCH_CHROME || '/usr/bin/google-chrome';
   browser = await chromium.launch({
     executablePath: chrome,
     headless: true,
@@ -103,14 +103,14 @@ try {
   page.on('pageerror', error => browserMessages.push(`pageerror:${error.stack || error.message || error}`));
   await page.goto(`http://127.0.0.1:${port}/`, {waitUntil: 'domcontentloaded', timeout: 60000});
   await page.waitForFunction(
-    () => window.__task3019Ready === true || Boolean(window.__task3019Error),
+    () => window.__scratchReady === true || Boolean(window.__scratchError),
     null,
     {timeout: 60000}
   );
-  const loadError = await page.evaluate(() => window.__task3019Error || null);
+  const loadError = await page.evaluate(() => window.__scratchError || null);
   if (loadError) throw new Error(loadError);
-  const initialDebug = await page.evaluate(() => window.__task3019Debug());
-  await page.evaluate(() => window.__task3019Start());
+  const initialDebug = await page.evaluate(() => window.__scratchDebug());
+  await page.evaluate(() => window.__scratchStart());
 
   // Canvas extraction is fast and exact. Ten real captures per second are
   // enough for the benchmark's 1 fps metric sampling; FFmpeg duplicates them
@@ -122,11 +122,11 @@ try {
     const deadline = start + index * (1000 / captureFps);
     const remaining = deadline - performance.now();
     if (remaining > 0) await new Promise(resolvePromise => setTimeout(resolvePromise, remaining));
-    const dataUrl = await page.evaluate(() => window.__task3019Snapshot());
+    const dataUrl = await page.evaluate(() => window.__scratchSnapshot());
     const encoded = dataUrl.slice(dataUrl.indexOf(',') + 1);
     writeFileSync(join(frameRoot, `frame-${String(index).padStart(6, '0')}.png`), Buffer.from(encoded, 'base64'));
   }
-  const finalDebug = await page.evaluate(() => window.__task3019Debug());
+  const finalDebug = await page.evaluate(() => window.__scratchDebug());
   await context.close();
 
   const encoded = spawnSync(

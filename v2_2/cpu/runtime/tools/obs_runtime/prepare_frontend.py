@@ -7,11 +7,11 @@ import sys
 BROWSER_INTERFACE = """
 # Reuse the matching pinned Flatpak browser plugin. Rebuild only the frontend.
 if(NOT TARGET OBS::browser-panels)
-  add_library(task3050-browser-panels INTERFACE)
-  add_library(OBS::browser-panels ALIAS task3050-browser-panels)
-  target_sources(task3050-browser-panels INTERFACE "${CMAKE_SOURCE_DIR}/plugins/obs-browser/panel/browser-panel.hpp")
-  target_include_directories(task3050-browser-panels INTERFACE "${CMAKE_SOURCE_DIR}/plugins/obs-browser/panel")
-  target_compile_definitions(task3050-browser-panels INTERFACE BROWSER_AVAILABLE)
+  add_library(obs-browser-panels INTERFACE)
+  add_library(OBS::browser-panels ALIAS obs-browser-panels)
+  target_sources(obs-browser-panels INTERFACE "${CMAKE_SOURCE_DIR}/plugins/obs-browser/panel/browser-panel.hpp")
+  target_include_directories(obs-browser-panels INTERFACE "${CMAKE_SOURCE_DIR}/plugins/obs-browser/panel")
+  target_compile_definitions(obs-browser-panels INTERFACE BROWSER_AVAILABLE)
   add_library(obs-browser MODULE IMPORTED GLOBAL)
   set_target_properties(obs-browser PROPERTIES IMPORTED_LOCATION "/app/lib/obs-plugins/obs-browser.so")
   set_property(GLOBAL APPEND PROPERTY OBS_MODULES_ENABLED obs-browser)
@@ -25,7 +25,7 @@ def prepare(source: Path) -> None:
     anchor = "add_subdirectory(plugins)"
     if text.count(anchor) != 1:
         raise ValueError("Unexpected OBS root CMake layout")
-    if "task3050-browser-panels" in text:
+    if "obs-browser-panels" in text:
         raise ValueError("OBS source must be freshly extracted before preparation")
     cmake.write_text(text.replace(anchor, anchor + BROWSER_INTERFACE))
 

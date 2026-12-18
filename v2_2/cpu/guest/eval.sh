@@ -4,6 +4,8 @@ base=/opt/osworld/eval-venvs
 install_lock() {
     local name=$1 venv=$base/$1
     shift
+    # Keep the installed interpreter path used by existing evaluators.
+    if [[ $name == vision_eval ]]; then venv=$base/task3_017; fi
     if [[ $name == cad-extra ]]; then
         venv=$base/cad
     else
@@ -18,5 +20,5 @@ if [[ $1 == common ]]; then
     install_lock common
 else
     install_lock cad-extra
-    install_lock task3_017 --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+    install_lock vision_eval --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
 fi

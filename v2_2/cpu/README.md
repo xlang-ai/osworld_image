@@ -9,20 +9,15 @@ By default both AWS targets boot the public OSWorld v2.1 desktop in us-east-1
 The edition names are builder inputs only. These builders do not change runner
 routing, desktop profiles, GPU builds or the Web Companion.
 
-| Target | gp3 root | Primary task disk declaration | Additional software |
-|---|---:|---|---|
-| cpu-small | 60 GiB | 60–100 GiB | Shared stack below |
-| cpu-large | 150 GiB | 150 GiB and above | Shared stack plus CAD, robotics, media and simulation tools |
+| Target | gp3 root | Software |
+|---|---:|---|
+| cpu-small | 60 GiB | Shared stack below |
+| cpu-large | 150 GiB | Shared stack plus CAD, robotics, media and simulation tools |
 
-These are candidate capacities. `make matrix` reads the included CSV snapshot
-of finalized CPU primary machines at main commit `23b60adf`. To refresh it,
-run `python matrix.py --tasks-dir "$TASKS_DIR" > matrix.new.csv` with an
-explicit task export from current main, review the result, then replace
-`matrix.csv`. The optional refresh reads the finalized manifest and hardware
-declarations. Building and testing use only the files in this directory.
-The report excludes companions, GPU primaries and non-finalized entries. It
-does not change the declared hardware. A task may request a larger disk at
-launch. A disk match does not demonstrate task compatibility.
+Choose by software requirements and allow extra disk space for working data.
+These recipes build private AMIs in your account. No prebuilt v2.2 AMI is
+distributed here. Earlier AWS cold boots used encrypted volumes. The default
+unencrypted configuration has only been validated locally.
 
 The common installation keeps the v2.1 desktop and Shotcut, adds Node 22,
 uinput, Orca settings, GTK file picker support and Slicer 5.6.2. It installs
@@ -46,7 +41,6 @@ Ansible on PATH. From this directory run the following in a virtual environment.
 python -m pip install -r requirements.txt
 make init
 make check test
-make matrix
 ```
 
 Request access to [the official gated dataset](https://huggingface.co/datasets/xlangai/osworld_v2_2_assets_gated).
@@ -142,7 +136,7 @@ or `python build.py probe cpu-large` as root.
 ## Release gates
 
 Measure actual space after installation and after a cold boot. Exercise
-setup and evaluation on representative workloads including the four v2.1
-migrations and the high-disk CAD and media tasks. Confirm additional runtime
+setup and evaluation on representative
+desktop, CAD and media workloads. Confirm additional runtime
 needs such as WPS rendering and per-task offline assets before publishing a
-runner profile. The matrix and local checks alone do not certify any workload.
+runner profile. Local checks alone do not certify any workload.

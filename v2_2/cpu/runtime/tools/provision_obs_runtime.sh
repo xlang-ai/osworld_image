@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Add the OBS broadcast runtime (base 24) for tasks 3-050 and 3-062.
+# Add the OBS broadcast runtime.
 #
-# Run as root on a base-image builder started from base 23, never on a task VM:
+# Run as root on a base-image builder, never on a task VM:
 #   provision_obs_runtime.sh SPEC FRONTEND
 #
 # SPEC is runtime/tools/obs_runtime. FRONTEND is the repaired OBS frontend pinned
@@ -40,8 +40,8 @@ BUILD=/tmp/obs-build
 [ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
 exec > >(tee -a /var/log/osworld-obs-provision.log) 2>&1
 for name in obs.json osworld_obs.py obs-alignment-lifetime.patch build_frontend.sh \
-  prepare_frontend.py requirements-3050-desktop.txt requirements-3050-companion.txt \
-  requirements-3062-companion.txt; do
+  prepare_frontend.py requirements-desktop.txt requirements-companion.txt \
+  requirements-stream-companion.txt; do
   test -f "$SPEC/$name"
 done
 for path in "$ROOT" "$VENVS" "$RECEIPT" "$LAUNCHER"; do test ! -e "$path"; done

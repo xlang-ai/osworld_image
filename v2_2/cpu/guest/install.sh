@@ -41,7 +41,7 @@ step bash ../../guest/eval.sh common
 step bash ../../guest/phone.sh
 step bash provision_knossos_runtime.sh knossos_runtime ../../assets/knossos
 step bash provision_meeting_runtime.sh meeting_runtime
-step bash provision_task2082_runtime.sh task2082_runtime
+step bash provision_regional_ops_runtime.sh regional_ops_runtime
 step bash ../../guest/workplace.sh
 if [[ $1 == cpu-large ]]; then
     step bash ../../guest/large.sh

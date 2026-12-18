@@ -15,7 +15,7 @@ def main():
     for tool in sorted((ROOT / "bin").iterdir()):
         entry = Path("/usr/local/bin") / tool.name
         # Preserve Base32's /usr/local/bin/ngspice -> /usr/local/bin/eda-tool
-        # symlink for EDA tasks; task 3-047 prepends ROOT/bin to PATH directly.
+        # symlink for EDA tasks; the robotics environment prepends ROOT/bin to PATH directly.
         if entry.exists() or entry.is_symlink():
             if entry.resolve() != tool.resolve():
                 continue

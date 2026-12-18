@@ -1,4 +1,4 @@
-"""Verify the pinned Task 3-019 Scratch runtime and render a native smoke project."""
+"""Verify the pinned Scratch runtime and render a native smoke project."""
 
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def check(runtime: Path, *, allow_candidate: bool = False) -> dict:
             "actual": actual,
         }
 
-    with tempfile.TemporaryDirectory(prefix="task3019-probe-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="scratch-probe-") as temporary:
         root = Path(temporary)
         output = root / "smoke.mp4"
         render = _run(

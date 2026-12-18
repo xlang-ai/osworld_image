@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Add the regional operations runtime (base 26) for task 2-082.
+# Add the regional operations runtime.
 #
-# Run as root on a base-image builder started from base 25, never on a task VM:
-#   provision_task2082_runtime.sh SPEC
+# Run as root on a base-image builder, never on a task VM:
+#   provision_regional_ops_runtime.sh SPEC
 #
-# SPEC is runtime/tools/task2082_runtime. Installs, root-owned, under
+# SPEC is runtime/tools/regional_ops_runtime. Installs, root-owned, under
 # /opt/osworld/task2082-runtime:
 # - docker/bin: Docker 28.0.1 static binaries and rootless extras;
 #   docker/cli-plugins/docker-compose: Compose 2.33.1. Nothing is linked onto
@@ -22,7 +22,7 @@
 # A throwaway user runs a rootless engine with the containerd image store: it
 # pulls the images, saves them, builds the native tools, then starts from an
 # empty store, loads images.tar and runs a container by digest with no network.
-# Progress goes to /var/log/osworld-task2082-provision.log; the receipt is
+# Progress goes to /var/log/osworld-regional-ops-provision.log; the receipt is
 # /opt/osworld/task2082-runtime.json.
 #
 # Before imaging: `apt-get clean` and run provision_osworld_boot.sh finalize.
@@ -32,12 +32,12 @@ SPEC=$(realpath "$1")
 ROOT=/opt/osworld/task2082-runtime
 RECEIPT=/opt/osworld/task2082-runtime.json
 APT_PACKAGES="uidmap dbus-user-session slirp4netns fuse-overlayfs jq sysstat iptables"
-BUILD=/var/tmp/task2082-build
+BUILD=/var/tmp/regional-ops-build
 PROBE=t2082build
 PROBE_UID=1950
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
-exec > >(tee -a /var/log/osworld-task2082-provision.log) 2>&1
+exec > >(tee -a /var/log/osworld-regional-ops-provision.log) 2>&1
 test -f "$SPEC/pins.json"
 test ! -e "$ROOT" && test ! -e "$RECEIPT"
 rm -rf "$BUILD" && install -d -m 755 "$BUILD"
@@ -205,4 +205,4 @@ print(json.dumps({k: v for k, v in data.items() if k != "files"}, indent=2))
 EOF
 chmod 0644 "$RECEIPT"
 rm -rf "$BUILD"
-echo "task2082 runtime ready; receipt sha256: $(sha256sum "$RECEIPT" | cut -d' ' -f1)"
+echo "Regional operations runtime ready; receipt sha256: $(sha256sum "$RECEIPT" | cut -d' ' -f1)"

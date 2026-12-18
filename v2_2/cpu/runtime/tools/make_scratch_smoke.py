@@ -1,4 +1,4 @@
-"""Create a tiny native Scratch 3 project for Task 3-019 runtime probes."""
+"""Create a tiny native Scratch 3 project for runtime probes."""
 
 from __future__ import annotations
 
@@ -122,7 +122,7 @@ def build(path: Path) -> None:
         "targets": [stage, sprite_target],
         "monitors": [],
         "extensions": [],
-        "meta": {"semver": "3.0.0", "vm": "15.2.0", "agent": "task-3-019-probe"},
+        "meta": {"semver": "3.0.0", "vm": "15.2.0", "agent": "scratch-probe"},
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:

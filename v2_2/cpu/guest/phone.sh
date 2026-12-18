@@ -1,9 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 root=/opt/rental-phone
-manifest=base41_runtime/rental-manifest.json
+manifest=app_manifests/rental-manifest.json
 receipt=/opt/osworld/rental-phone-runtime.json
-helper=(python3 -I -B base41_runtime/helpers.py)
+helper=(python3 -I -B app_manifests/helpers.py)
 # Install the distro dependencies, then remove its competing desktop launcher.
 apt-get install -y --no-install-recommends gnome-calls
 apt-get purge -y gnome-calls

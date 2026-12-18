@@ -1,4 +1,4 @@
-# System libraries KNOSSOS 5.1's bundled Qt needs (task 3-052), and xvfb for its
+# System libraries KNOSSOS 5.1's bundled Qt needs, and xvfb for its
 # headless native checks. Only missing ones are installed, so base packages are
 # never upgraded.
 libgl1

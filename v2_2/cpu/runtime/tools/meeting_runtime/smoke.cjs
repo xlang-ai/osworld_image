@@ -1,5 +1,5 @@
 // Open one headless page in the image's Chrome through the pinned Playwright,
-// the way the task 3-063 meeting coordinator does. Prints a JSON receipt.
+// the way the meeting coordinator does. Prints a JSON receipt.
 const path = require('path');
 const {chromium} = require(path.join(__dirname, 'node_modules/playwright'));
 

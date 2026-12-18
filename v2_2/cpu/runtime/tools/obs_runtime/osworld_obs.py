@@ -1,6 +1,6 @@
 """Launch the image's repaired OBS Studio on the desktop user's display.
 
-Installed by runtime/tools/provision_obs_runtime.sh (base 24) as
+Installed by runtime/tools/provision_obs_runtime.sh as
 /usr/local/bin/osworld-obs and used by the OBS desktop entry. It runs the
 system Flatpak com.obsproject.Studio with the root-owned overlay whose only
 change is the a11y1 frontend (`bin/obs`), connected to the user's existing

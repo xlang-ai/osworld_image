@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Add the MuseScore Studio 4.7.5 runtime (base 21) for task 3-048.
+# Add the MuseScore Studio 4.7.5 runtime.
 #
-# Run as root on a base-image builder started from base 20, never on a task VM:
+# Run as root on a base-image builder, never on a task VM:
 #   provision_musescore_runtime.sh SPEC
 #
 # SPEC is runtime/tools/musescore_runtime. Installs, root-owned and read-only:
 # - the official MuseScore Studio 4.7.5 AppImage (size and SHA-256 pinned in
 #   SPEC/runtime.json), extracted without FUSE to /opt/osworld/musescore-4.7.5;
 # - /usr/local/bin/mscore4 (a link to its AppRun) and a desktop entry;
-# - libxcb-cursor0, the one Qt xcb library base 20 lacks.
+# - libxcb-cursor0, a Qt xcb library required by MuseScore.
 # As the desktop user with a temporary home, MuseScore converts
 # SPEC/smoke.musicxml to a native .mscz and opens a window on the
 # desktop. No MuseScore settings or caches are left in /home/user.

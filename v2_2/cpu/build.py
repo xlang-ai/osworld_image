@@ -39,12 +39,12 @@ def assets(edition):
     def read(path):
         return json.loads((TOOLS / path).read_text())
 
-    phone = read("base41_runtime/rental-manifest.json")["gnome_calls"]
+    phone = read("app_manifests/rental-manifest.json")["gnome_calls"]
     yield "phone", phone, phone["files"]["gnome-calls-42.0-runtime.tar.gz"]
     k = read("knossos_runtime/runtime.json")
     yield "knossos", k, k
     if edition == "cpu-large":
-        jaam = read("base41_runtime/jaamsim-manifest.json")
+        jaam = read("app_manifests/jaamsim-manifest.json")
         yield "jaamsim", jaam, jaam["files"]["runtime.tar.gz"]
         obs = read("obs_runtime/obs.json")["frontend"]
         yield "obs", obs, obs

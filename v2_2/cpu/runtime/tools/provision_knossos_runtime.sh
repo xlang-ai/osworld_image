@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Add the KNOSSOS 5.1 runtime (base 18) for task 3-052.
+# Add the KNOSSOS 5.1 runtime.
 #
-# Run as root on a base-image builder started from base 17, never on a task VM:
+# Run as root on a base-image builder, never on a task VM:
 #   provision_knossos_runtime.sh SPEC RUNTIME_ARCHIVE
 #
 # SPEC is runtime/tools/knossos_runtime. RUNTIME_ARCHIVE is the pinned HF archive
@@ -9,7 +9,7 @@
 # credentials reach the machine. Installs, root-owned:
 # - the KNOSSOS 5.1 runtime at /opt/osworld/knossos-5.1 (KNOSSOS/ with its Qt
 #   libraries and Python 2.7), exactly the registered members, each size and
-#   SHA-256 checked, so task 3-052 can check it against its own pins. The
+#   SHA-256 checked, so the evaluator can check it against its own pins. The
 #   archive's own xvfb/Xvfb needs glibc 2.38 and is checked but not installed;
 # - the system libraries its Qt needs and xvfb (SPEC/apt-packages.txt, missing
 #   ones only);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Add the racecar aerodynamics runtime (base 22) for task 3-023.
+# Add the racecar aerodynamics runtime.
 #
-# Run as root on a base-image builder started from base 21, never on a task VM:
+# Run as root on a base-image builder, never on a task VM:
 #   provision_racecar_runtime.sh SPEC URLS
 #
 # SPEC is runtime/tools/racecar_runtime. URLS is a JSON file mapping each

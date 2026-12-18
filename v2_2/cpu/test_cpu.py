@@ -10,20 +10,20 @@ from pathlib import Path
 from unittest.mock import patch, Mock
 
 if __package__:
-    from . import build, cold, matrix, ensure_imds
+    from . import build, cold, ensure_imds
 else:
-    import build, cold, matrix, ensure_imds
+    import build, cold, ensure_imds
 
 
 class TestCpu(unittest.TestCase):
-    def test_matrix(self):
-        rows = list(matrix.rows())
-        self.assertEqual(len(rows), len({row[0] for row in rows}))
-        for fid, dev, role, gib, edition in rows:
-            self.assertIn(role, ("desktop", "desktop_cpu"))
-            self.assertGreaterEqual(gib, 60 if edition == "cpu-small" else 150)
-            if dev in ("21-050", "21-058", "21-102", "21-106"):
-                self.assertEqual(edition, "cpu-small")
+    def test_packaged_installers(self):
+        inputs = json.loads((build.ROOT / "inputs.json").read_text())
+        for files in inputs.values():
+            for name in files:
+                path = build.ROOT / name
+                self.assertTrue(path.is_file(), name)
+                if path.suffix == ".sh":
+                    subprocess.run(["bash", "-n", path], check=True)
 
     def test_scripts(self):
         for path in (build.ROOT / "guest").rglob("*.sh"):
@@ -261,19 +261,18 @@ class TestCpu(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "cpu"
             target.mkdir()
-            for name in ("build.py", "matrix.py", "matrix.csv", "inputs.json"):
+            for name in ("build.py", "inputs.json"):
                 shutil.copyfile(build.ROOT / name, target / name)
             for folder in ("runtime", "guest"):
                 shutil.copytree(build.ROOT / folder, target / folder)
             (target / "guest" / "local-file").touch()
             script = """
-import build, matrix, tarfile
-assert list(matrix.rows())
+import build, tarfile
 for edition in build.EDITIONS:
     build.bundle(edition, build.Path('test.tar'), direct=True)
     with tarfile.open('test.tar') as tar:
         assert 'guest/local-file' not in tar.getnames()
-        assert 'runtime/metrics/task_3_016/eval_runtime.py' in tar.getnames()
+        assert 'runtime/metrics/dreamsim_eval/eval_runtime.py' in tar.getnames()
         assert 'runtime/tools/provision_meeting_runtime.sh' in tar.getnames()
         assert len(tar.getnames()) == len(set(tar.getnames()))
     assert list(build.assets(edition))

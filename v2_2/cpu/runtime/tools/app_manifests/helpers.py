@@ -88,7 +88,7 @@ def build_jaamsim_receipt(
     root_override: Path | None = None,
     launcher_override: Path | None = None,
 ) -> dict[str, Any]:
-    """Build the /opt/osworld/jaamsim-runtime.json payload for task_3_085."""
+    """Build the /opt/osworld/jaamsim-runtime.json payload."""
     archive_entry = manifest["files"][_JAAMSIM_ARCHIVE_KEY]
     if not _SHA256_RE.match(str(archive_entry["sha256"])):
         raise ValueError("Invalid sha256 in JaamSim manifest")

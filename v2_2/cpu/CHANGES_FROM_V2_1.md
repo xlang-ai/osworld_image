@@ -30,7 +30,6 @@ Shotcut version stops the build. The builder does not reinstall that version.
 Choose by software first, then provision enough space for working data.
 For example, Slicer is available in both editions. A workflow that needs the
 bundled FreeCAD 1.1.4 installation requires Large even if its files are small.
-The [disk-based estimates](matrix.csv) do not select an image at runtime.
 This change leaves task declarations, machine selection, GPU Heavy and Web
 Companion unchanged.
 

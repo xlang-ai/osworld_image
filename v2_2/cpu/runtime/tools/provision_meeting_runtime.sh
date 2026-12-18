@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Add the self-hosted meeting runtime (base 20) for task 3-063.
+# Add the self-hosted meeting runtime.
 #
-# Run as root on a base-image builder started from base 19, never on a task VM:
+# Run as root on a base-image builder, never on a task VM:
 #   provision_meeting_runtime.sh SPEC
 #
 # SPEC is runtime/tools/meeting_runtime. Installs, root-owned:
-# - docker-compose-v2 (Docker itself is in the image since base 16; held);
+# - docker-compose-v2 (Docker itself is in the image; held);
 # - the Jitsi stable-11248 images (web, prosody, jicofo, jvb) and coturn
 #   4.18.0-r0, pulled by tag and checked against the pinned image IDs, so the
 #   companion starts the meeting without pulling;

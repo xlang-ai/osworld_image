@@ -21,8 +21,8 @@
     "license": "GPL-2.0-or-later"
   },
   "venvs": {
-    "task3050-desktop": "requirements-3050-desktop.txt",
-    "task3050-companion": "requirements-3050-companion.txt",
-    "task3062-companion": "requirements-3062-companion.txt"
+    "task3050-desktop": "requirements-desktop.txt",
+    "task3050-companion": "requirements-companion.txt",
+    "task3062-companion": "requirements-stream-companion.txt"
   }
 }

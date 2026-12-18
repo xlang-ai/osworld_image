@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Add the shared-image speech runtime (base 15) and the jammy-updates source.
+# Add the shared-image speech runtime and the jammy-updates source.
 #
 # Run as root on a base-image builder, never on a task VM:
 #   provision_speech_runtime.sh /path/to/runtime/tools/speech_runtime
@@ -11,7 +11,7 @@
 # the tree. The receipt is written outside the measured tree; pin its sha256 in
 # the environment profile (speech_runtime_receipt_sha256).
 #
-# Also adds jammy-updates to apt: base 14 has packages from it installed but no
+# Also adds jammy-updates to apt: the base image has packages from it installed but no
 # source for it, so a pinned -dev package cannot resolve its dependencies.
 set -euo pipefail
 

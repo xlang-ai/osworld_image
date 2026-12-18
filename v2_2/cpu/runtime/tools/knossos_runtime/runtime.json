@@ -11,7 +11,7 @@
   "appimage_sha256": "c476006e655af9c8c30e3a259dbf5864b2d80b8dbaa89e1033ab74ea8ee1a749",
   "license": "GPL-2.0"
  },
- "note": "Task 3-052's runtime archive: KNOSSOS v5.1 extracted from the official AppImage with an Ubuntu Python 2.7 lib/stdlib. Members are relative to the archive's runtime/ folder; excluded members are checked but not installed.",
+ "note": "Runtime archive: KNOSSOS v5.1 extracted from the official AppImage with an Ubuntu Python 2.7 lib/stdlib. Members are relative to the archive's runtime/ folder; excluded members are checked but not installed.",
  "executables": [
   "KNOSSOS/knossos"
  ],

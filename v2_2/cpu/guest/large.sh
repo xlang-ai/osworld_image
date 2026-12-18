@@ -57,9 +57,9 @@ commit=b4a7764322d4018dff916df75a042ba578bcf2a2
 git init -q scratch
 git -C scratch fetch --depth=1 https://github.com/scratchfoundation/scratch-editor.git "$commit"
 git -C scratch archive --prefix=scratch/ --format=tar.gz "$commit" >scratch.tar.gz
-python3 "$tools/make_task_3019_smoke.py" "$work/smoke.sb3"
-export TASK3019_SOURCE_ARCHIVE=$work/scratch.tar.gz TASK3019_SMOKE_SB3=$work/smoke.sb3
-export TASK3019_SOURCE_SHA256=$(sha256sum scratch.tar.gz|cut -d' ' -f1)
-export TASK3019_SMOKE_SHA256=$(sha256sum smoke.sb3|cut -d' ' -f1)
-export TASK3019_RENDERER_HTML=$tools/task_3019_renderer.html TASK3019_RENDERER_MJS=$tools/task_3019_render_project.mjs TASK3019_PROBE_SCRIPT=$tools/check_task_3019_runtime.py
-bash "$tools/provision_task_3019_scratch.sh"
+python3 "$tools/make_scratch_smoke.py" "$work/smoke.sb3"
+export SCRATCH_SOURCE_ARCHIVE=$work/scratch.tar.gz SCRATCH_SMOKE_SB3=$work/smoke.sb3
+export SCRATCH_SOURCE_SHA256=$(sha256sum scratch.tar.gz|cut -d' ' -f1)
+export SCRATCH_SMOKE_SHA256=$(sha256sum smoke.sb3|cut -d' ' -f1)
+export SCRATCH_RENDERER_HTML=$tools/scratch_renderer.html SCRATCH_RENDERER_MJS=$tools/scratch_render_project.mjs SCRATCH_PROBE_SCRIPT=$tools/check_scratch_runtime.py
+bash "$tools/provision_scratch.sh"

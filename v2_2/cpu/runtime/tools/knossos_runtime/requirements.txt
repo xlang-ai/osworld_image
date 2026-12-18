@@ -1,4 +1,4 @@
-# Task 3-052 evaluator on CPython 3.12 (the image's standalone interpreter);
+# KNOSSOS evaluator on CPython 3.12 (the image's standalone interpreter);
 # scipy 1.16 has no Python 3.10 wheels.
 numpy==1.26.4 \
     --hash=sha256:675d61ffbfa78604709862923189bad94014bef562cc35cf61d3a07bba02a7ed

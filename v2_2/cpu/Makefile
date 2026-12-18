@@ -11,8 +11,6 @@ verify-%:
 	$(PYTHON) build.py verify $*
 generic-%:
 	$(PYTHON) build.py generic $*
-.PHONY: matrix test
-matrix:
-	@$(PYTHON) matrix.py
+.PHONY: test
 test:
 	$(PYTHON) -m unittest -v test_cpu
