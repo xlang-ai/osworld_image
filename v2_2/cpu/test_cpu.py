@@ -1,0 +1,286 @@
+import hashlib
+import io
+import json
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch, Mock
+
+if __package__:
+    from . import build, cold, matrix, ensure_imds
+else:
+    import build, cold, matrix, ensure_imds
+
+
+class TestCpu(unittest.TestCase):
+    def test_matrix(self):
+        rows = list(matrix.rows())
+        self.assertEqual(len(rows), len({row[0] for row in rows}))
+        for fid, dev, role, gib, edition in rows:
+            self.assertIn(role, ("desktop", "desktop_cpu"))
+            self.assertGreaterEqual(gib, 60 if edition == "cpu-small" else 150)
+            if dev in ("21-050", "21-058", "21-102", "21-106"):
+                self.assertEqual(edition, "cpu-small")
+
+    def test_scripts(self):
+        for path in (build.ROOT / "guest").rglob("*.sh"):
+            subprocess.run(["bash", "-n", path], check=True)
+        for edition in build.EDITIONS:
+            script = cold.build_cold_script(edition)
+            self.assertIn("check_cpu " + edition, script)
+            subprocess.run(["bash", "-n"], text=True, input=script, check=True)
+
+    def test_source(self):
+        hcl = (build.ROOT / "packer/aws.pkr.hcl").read_text()
+        self.assertIn('"ami-01017272139e01feb"', hcl)
+        self.assertRegex(hcl, r'variable "encrypt_volume"\s*\{[^}]*default\s*=\s*false')
+        self.assertRegex(hcl, r"encrypted\s*=\s*var\.encrypt_volume")
+        self.assertIn('var.edition == "cpu-small" ? 60 : 150', hcl)
+        self.assertNotIn("lite_ami", hcl)
+
+    def test_bundle(self):
+        with tempfile.TemporaryDirectory() as folder:
+            asset = Path(folder) / "fixture"
+            asset.write_bytes(b"sample")
+            pin = {"bytes": 6, "sha256": hashlib.sha256(b"sample").hexdigest()}
+            dest = Path(folder) / "out.tar"
+            with (
+                patch.object(build, "assets", return_value=[("fixture", {}, pin)]),
+                patch.object(build, "download", return_value=asset),
+            ):
+                for ed in build.EDITIONS:
+                    build.bundle(ed, dest)
+                    with tarfile.open(dest) as tar:
+                        names = tar.getnames()
+                        self.assertIn("guest/compat/install-slicer.sh", names)
+                        self.assertIn(
+                            "runtime/tools/offline_desktop_runtime/common.lock", names
+                        )
+                        self.assertEqual(
+                            "runtime/tools/provision_cad_runtime.sh" in names,
+                            ed == "cpu-large",
+                        )
+                        self.assertEqual(
+                            tar.extractfile("assets/fixture").read(), b"sample"
+                        )
+                        self.assertFalse(
+                            any("solution" in name or ".env" in name for name in names)
+                        )
+                asset.write_bytes(b"broken")
+                with self.assertRaisesRegex(ValueError, "Corrupted"):
+                    build.bundle("cpu-small", dest)
+
+    def test_asset_selection(self):
+        small = {a[0] for a in build.assets("cpu-small")}
+        large = {a[0] for a in build.assets("cpu-large")}
+        self.assertEqual(small, {"knossos", "phone"})
+        self.assertTrue(small < large)
+        self.assertIn("racecar/freecad", large)
+
+    def test_reject_wide_ingress_before_download(self):
+        with (
+            patch.dict("os.environ", BUILDER_CIDR="0.0.0.0/0"),
+            patch.object(sys, "argv", ["build.py", "aws", "cpu-small"]),
+            patch.object(build, "bundle") as bundle,
+        ):
+            with (
+                self.assertRaises(SystemExit),
+                patch.object(sys, "stderr", io.StringIO()),
+            ):
+                build.main()
+            bundle.assert_not_called()
+
+    @patch.dict("os.environ", clear=True)
+    def test_cold_failure_cleans_up(self):
+        record = {
+            "custom_data": {
+                "edition": "cpu-small",
+                "source_ami": "ami-01017272139e01feb",
+            },
+            "artifact_id": "us-east-1:ami-test",
+        }
+        with (
+            patch.object(cold.boto3, "client") as client,
+            patch.object(
+                Path, "read_text", return_value=json.dumps({"builds": [record]})
+            ),
+            patch.dict("os.environ", AWS_SUBNET_ID="subnet-test"),
+            patch.object(cold, "_open_ssh", side_effect=TimeoutError()),
+        ):
+            ec2 = client.return_value
+            ebs = {"VolumeSize": 60, "Encrypted": True}
+            ec2.describe_images.return_value = {
+                "Images": [
+                    {
+                        "Public": False,
+                        "State": "available",
+                        "BlockDeviceMappings": [{"Ebs": ebs}],
+                    }
+                ]
+            }
+            ec2.describe_subnets.return_value = {"Subnets": [{"VpcId": "vpc"}]}
+            ec2.create_security_group.return_value = {"GroupId": "sg-test"}
+            ec2.describe_security_groups.return_value = {
+                "SecurityGroups": [{"IpPermissionsEgress": [{"IpProtocol": "-1"}]}]
+            }
+            ec2.run_instances.return_value = {"Instances": [{"InstanceId": "i-test"}]}
+            ec2.describe_instances.return_value = {
+                "Reservations": [{"Instances": [{"PublicIpAddress": "192.0.2.2"}]}]
+            }
+            with self.assertRaises(TimeoutError):
+                cold.verify("cpu-small", "192.0.2.1/32", "fixture")
+            ec2.revoke_security_group_egress.assert_called_once()
+            self.assertEqual(
+                ec2.run_instances.call_args.kwargs["MetadataOptions"],
+                {"HttpEndpoint": "disabled"},
+            )
+            ec2.terminate_instances.assert_called_once_with(InstanceIds=["i-test"])
+            ec2.delete_security_group.assert_called_once_with(GroupId="sg-test")
+            ebs["Encrypted"] = False
+            with self.assertRaises(ValueError):
+                cold.verify("cpu-small", "192.0.2.1/32", "fixture")
+            ec2.run_instances.assert_called_once()
+
+    @patch.object(ensure_imds.time, "sleep")
+    def test_imds_guard(self, sleep):
+        ec2 = Mock()
+
+        def describe(endpoint):
+            vm = {
+                "Tags": [{"Key": "Name", "Value": "osworld-v22-build-cpu-small"}],
+                "ImageId": "ami-01017272139e01feb",
+                "MetadataOptions": {"State": "applied", "HttpEndpoint": endpoint},
+            }
+            return {"Reservations": [{"Instances": [vm]}]}
+
+        ec2.describe_instances.side_effect = [
+            describe("enabled"),
+            describe("disabled"),
+            describe("enabled"),
+        ]
+        ensure_imds.ensure_disabled(ec2, "i-test", "cpu-small", "ami-01017272139e01feb")
+        with self.assertRaises(ValueError):
+            ensure_imds.ensure_disabled(
+                ec2, "i-test", "cpu-large", "ami-01017272139e01feb"
+            )
+        ec2.modify_instance_metadata_options.assert_called_once_with(
+            InstanceId="i-test", HttpEndpoint="disabled"
+        )
+
+    def test_direct_mode_keeps_private_assets_out_of_upload(self):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(build, "download") as fetch,
+        ):
+            dest = Path(folder) / "direct.tar"
+            build.bundle("cpu-large", dest, direct=True)
+            fetch.assert_not_called()
+            with tarfile.open(dest) as tar:
+                self.assertIn("guest/download.py", tar.getnames())
+                self.assertFalse(
+                    any(
+                        n.startswith("assets/") or n.endswith("downloads.json")
+                        for n in tar.getnames()
+                    )
+                )
+
+    def test_expansion_precedes_upload_and_download(self):
+        playbook = (build.ROOT / "build.yml").read_text()
+        self.assertLess(playbook.index("guest/expand.sh"), playbook.index("CPU_BUNDLE"))
+        self.assertLess(
+            playbook.index("CPU_BUNDLE"), playbook.index("guest/download.py")
+        )
+        self.assertLess(
+            playbook.index("guest/download.py"), playbook.index("guest/install.sh")
+        )
+
+    @patch.dict("os.environ", clear=True)
+    def test_regional_manifest(self):
+        data = dict(
+            edition="cpu-large",
+            region="eu-west-1",
+            source_ami="ami-12345678",
+            encrypt_volume="false",
+        )
+        record = dict(artifact_id="eu-west-1:ami-example", custom_data=data)
+        self.assertEqual(
+            cold.image_settings(record, "cpu-large"),
+            ("eu-west-1", "ami-example", False),
+        )
+        for key, value in [
+            ("region", "us-east-1"),
+            ("source_ami", "ami-87654321"),
+            ("encrypt_volume", "true"),
+        ]:
+            with (
+                patch.dict("os.environ", {"PKR_VAR_" + key: value}),
+                self.assertRaises(ValueError),
+            ):
+                cold.image_settings(record, "cpu-large")
+        for key, value in [
+            ("region", "ap-south-1"),
+            ("encrypt_volume", "no"),
+            ("edition", "cpu-small"),
+        ]:
+            with patch.dict(data, {key: value}), self.assertRaises(ValueError):
+                cold.image_settings(record, "cpu-large")
+
+    def test_custom_source_guard(self):
+        ec2 = Mock()
+        vm = {
+            "Tags": [{"Key": "Name", "Value": "osworld-v22-build-cpu-large"}],
+            "ImageId": "ami-12345678",
+            "MetadataOptions": {"State": "applied", "HttpEndpoint": "disabled"},
+        }
+        ec2.describe_instances.return_value = {"Reservations": [{"Instances": [vm]}]}
+        ensure_imds.ensure_disabled(ec2, "i-test", "cpu-large", "ami-12345678")
+        with self.assertRaises(ValueError):
+            ensure_imds.ensure_disabled(ec2, "i-test", "cpu-large", "ami-87654321")
+        ec2.modify_instance_metadata_options.assert_not_called()
+
+    def test_pinned_distribution(self):
+        for edition in build.EDITIONS:
+            for name, meta, item in build.assets(edition):
+                with self.subTest(edition=edition, asset=name):
+                    self.assertEqual(
+                        meta["repo_id"], "xlangai/osworld_v2_2_assets_gated"
+                    )
+                    self.assertEqual(
+                        meta["revision"], "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a"
+                    )
+                    self.assertTrue(item["path"].startswith("shared/image_builder/"))
+                    self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
+                    self.assertGreater(item.get("bytes", item.get("size_bytes")), 0)
+
+    def test_plain_directory(self):
+        import shutil
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "cpu"
+            target.mkdir()
+            for name in ("build.py", "matrix.py", "matrix.csv", "inputs.json"):
+                shutil.copyfile(build.ROOT / name, target / name)
+            for folder in ("runtime", "guest"):
+                shutil.copytree(build.ROOT / folder, target / folder)
+            (target / "guest" / "local-file").touch()
+            script = """
+import build, matrix, tarfile
+assert list(matrix.rows())
+for edition in build.EDITIONS:
+    build.bundle(edition, build.Path('test.tar'), direct=True)
+    with tarfile.open('test.tar') as tar:
+        assert 'guest/local-file' not in tar.getnames()
+        assert 'runtime/metrics/task_3_016/eval_runtime.py' in tar.getnames()
+        assert 'runtime/tools/provision_meeting_runtime.sh' in tar.getnames()
+        assert len(tar.getnames()) == len(set(tar.getnames()))
+    assert list(build.assets(edition))
+"""
+            subprocess.run(
+                [sys.executable, "-E", "-c", script],
+                cwd=target,
+                env={"PATH": ""},
+                check=True,
+            )

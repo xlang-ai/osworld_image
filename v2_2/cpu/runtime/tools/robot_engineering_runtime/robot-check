@@ -1,0 +1,25 @@
+#!/usr/bin/python3 -I
+"""Dispatch to the active task's checker; the image contains no evaluator."""
+
+import os
+from pathlib import Path
+import sys
+
+
+def main():
+    own = Path(__file__).resolve()
+    for directory in os.get_exec_path():
+        candidate = Path(directory or ".") / "robot-check"
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            if candidate.samefile(own):
+                continue
+            os.execv(candidate, [str(candidate), *sys.argv[1:]])
+    if sys.argv[1:] == ["--help"]:
+        print("robot-check: SDK dispatcher; run inside a configured task environment.")
+        return 0
+    print("robot-check: no active task checker on PATH", file=sys.stderr)
+    return 64
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
