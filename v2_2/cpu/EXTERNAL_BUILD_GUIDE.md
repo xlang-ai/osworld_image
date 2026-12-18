@@ -1,5 +1,7 @@
 # Building OSWorld v2.2 CPU desktops
 
+Review [changes from official OSWorld v2.1](CHANGES_FROM_V2_1.md) before provisioning a clone.
+
 Choose Small for the shared desktop stack or Large for additional CAD,
 simulation and media tools. See the [software list](README.md) before
 choosing. Each build starts from its own OSWorld v2.1 clone. Neither edition

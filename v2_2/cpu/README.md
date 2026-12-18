@@ -1,5 +1,7 @@
 # OSWorld v2.2 CPU Small and CPU Large
 
+See [what changed from official OSWorld v2.1](CHANGES_FROM_V2_1.md) for the shared changes and Large-only additions.
+
 See the [external build guide](EXTERNAL_BUILD_GUIDE.md) for a quick start.
 
 By default both AWS targets boot the public OSWorld v2.1 desktop in us-east-1
