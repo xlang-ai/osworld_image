@@ -16,10 +16,8 @@ routing, desktop profiles, GPU builds or the Web Companion.
 
 Choose by software requirements and allow extra disk space for working data.
 These recipes build private AMIs in your account. No prebuilt v2.2 AMI is
-distributed here. Earlier AWS cold boots used encrypted 60 GiB Small and 150 GiB Large
-volumes. The 100 GiB Large build and default unencrypted configuration have
-only passed local checks. Use a fresh build for Large verification. The
-verifier rejects the previous 150 GiB AMI.
+distributed here. See the [AWS verification results](#aws-verification-results)
+for measured disk use and build times.
 
 The common installation keeps the v2.1 desktop and Shotcut, adds Node 22,
 uinput, Orca settings, GTK file picker support and Slicer 5.6.2. It installs
@@ -134,6 +132,31 @@ keys and machine identity during sealing. Do not target a workstation.
 Power off and capture the VM using the provider's image tools. On a separate
 offline clone run the script emitted by `python build.py probe cpu-small`
 or `python build.py probe cpu-large` as root.
+
+## AWS verification results
+
+Both editions built from the official v2.1 AMI in `us-east-1` and passed
+cold boot checks on separate `m6i.2xlarge` instances. AWS reported both
+AMIs as private and available with unencrypted gp3 root volumes.
+
+| Edition | Root | Packer build time | Highest sampled usage | Lowest sampled free space | Used / available after cold boot |
+|---|---:|---:|---:|---:|---:|
+| Small | 60 GiB | 14m 54s | 46.4 GiB | 9.3 GiB | 43.7 / 12.0 GiB |
+| Large | 100 GiB | 34m 06s | 74.8 GiB | 18.7 GiB | 67.2 / 26.2 GiB |
+
+Disk measurements use the root filesystem after expansion, sampled about
+every 10 seconds. Brief peaks between samples may be higher. Times cover
+successful Packer builds only, excluding cold verification and retries.
+The Large build includes native compilation dependencies for Scratch's
+`canvas` package.
+
+With instance metadata disabled and outbound security group rules removed,
+both clones passed the 1920×1080 desktop check, edition-specific runtime
+checks, Chrome TLS, OSWorld service recovery, two GTK file uploads and a
+3D Slicer NIfTI round trip. Large also reported Blender 5.0.1.
+
+These runs did not test other regions, non-AWS provisioning or end-to-end
+task execution.
 
 ## Release gates
 

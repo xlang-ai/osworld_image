@@ -41,6 +41,9 @@ rules. Check the cold report for desktop startup, runtime checks, local TLS,
 file uploads and the Slicer volume round trip. Run workload-specific tests
 before assigning tasks. Remove unused AMIs and snapshots after review.
 
+See the [AWS verification results](README.md#aws-verification-results) for
+measured build times and disk use on both editions.
+
 ## Other providers
 
 Follow the [generic SSH procedure](README.md#other-clouds) on a disposable
