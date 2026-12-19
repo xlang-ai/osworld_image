@@ -1,0 +1,2 @@
+# Preserve unified diff context markers, including blank and tab-indented source lines.
+runtime/tools/obs_runtime/obs-alignment-lifetime.patch whitespace=-blank-at-eol,-space-before-tab

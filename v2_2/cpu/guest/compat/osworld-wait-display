@@ -1,0 +1,12 @@
+#!/bin/sh
+# Succeed once the service's X display accepts a client (the same check as the
+# runner's desktop_ready.py). Give up after ten minutes so systemd restarts the
+# unit and the wait begins again.
+i=0
+while [ "$i" -lt 300 ]; do
+  xdpyinfo >/dev/null 2>&1 && exit 0
+  sleep 2
+  i=$((i + 1))
+done
+echo "X display $DISPLAY not ready after 600 s" >&2
+exit 1

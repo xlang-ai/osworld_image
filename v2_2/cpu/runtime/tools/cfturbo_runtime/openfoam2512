@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+_cfturbo_load_openfoam_environment() {
+    set --
+    . /usr/lib/openfoam/openfoam2512/etc/bashrc
+}
+_cfturbo_load_openfoam_environment
+export LD_LIBRARY_PATH="$FOAM_LIBBIN:$FOAM_LIBBIN/$FOAM_MPI:${LD_LIBRARY_PATH:-}"
+exec "$@"

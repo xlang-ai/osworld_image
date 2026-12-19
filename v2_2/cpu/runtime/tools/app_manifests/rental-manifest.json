@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "gnome_calls": {
+    "version": "42.0",
+    "repo_id": "xlangai/osworld_v2_2_assets_gated",
+    "repo_type": "dataset",
+    "private": true,
+    "revision": "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a",
+    "install_root": "/opt/rental-phone",
+    "receipt_path": "/opt/osworld/rental-phone-runtime.json",
+    "binary_relpath": "bin/gnome-calls",
+    "launcher_relpath": "bin/rental-phone",
+    "files": {
+      "gnome-calls-42.0-runtime.tar.gz": {
+        "path": "shared/image_builder/rental/gnome-calls-42.0-runtime.tar.gz",
+        "bytes": 1538515,
+        "sha256": "6ffedfd4dfd1d2c2aef2ece7a6dc4a50920947423d2efee3649337b532efb1f7"
+      }
+    }
+  }
+}

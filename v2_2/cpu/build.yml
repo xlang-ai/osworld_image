@@ -1,0 +1,59 @@
+- name: Provision the CPU desktop on an expendable OSWorld v2.1 clone
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    ansible_become_password: "{{ lookup('env','PKR_VAR_desktop_password') }}"
+  tasks:
+    - name: Check edition and provider
+      ansible.builtin.assert:
+        that:
+          - edition in ['cpu-small', 'cpu-large']
+          - cloud in ['aws', 'generic']
+    - name: Check the base before altering the disk
+      ansible.builtin.shell: |
+        set -eu
+        . /etc/os-release
+        test "$VERSION_CODENAME" = jammy
+        test "$(uname -m)" = x86_64
+        test -f /home/user/server/main.py
+        test ! -e /var/tmp/v22
+        test ! -e /opt/osworld/cpu-edition
+        snap list shotcut
+      changed_when: false
+    - name: Hold the original Shotcut
+      ansible.builtin.command: snap refresh --hold=forever shotcut
+    - name: Confirm the v2.1 Shotcut version before installing runtimes
+      ansible.builtin.shell: |
+        set -eu
+        snap watch '--last=auto-refresh?' >/dev/null
+        test "$(snap list shotcut | awk 'NR==2 {print $2}')" = 26.2.26
+      changed_when: false
+    - name: Grow the root filesystem before copying the inputs
+      ansible.builtin.script: "guest/expand.sh {{ 60 if edition == 'cpu-small' else 100 }} {{ cloud }}"
+      args:
+        executable: /bin/bash
+    - name: Create staging directory
+      ansible.builtin.file:
+        path: /var/tmp/v22
+        state: directory
+        mode: '0755'
+    - name: Extract the reviewed inputs
+      ansible.builtin.unarchive:
+        src: "{{ lookup('env', 'CPU_BUNDLE') }}"
+        dest: /var/tmp/v22
+    - name: Stage short-lived download locations for this build only
+      ansible.builtin.copy:
+        src: "{{ lookup('env', 'CPU_DOWNLOADS') }}"
+        dest: /var/tmp/v22/downloads.json
+        mode: '0600'
+      no_log: true
+      when: lookup('env', 'CPU_DOWNLOADS') != ''
+    - name: Fetch and verify private assets after growth
+      ansible.builtin.command: python3 /var/tmp/v22/guest/download.py /var/tmp/v22/downloads.json
+      when: lookup('env', 'CPU_DOWNLOADS') != ''
+    - name: Install the CPU edition and check runtime receipts
+      ansible.builtin.command: "bash /var/tmp/v22/guest/install.sh {{ edition }}"
+    - name: Seal the disposable build VM
+      ansible.builtin.command: "bash /var/tmp/v22/guest/seal.sh {{ cloud }}"

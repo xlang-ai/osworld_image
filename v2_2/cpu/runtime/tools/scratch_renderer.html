@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=480,height=360,initial-scale=1">
+  <title>Scratch Renderer</title>
+  <style>
+    html, body { margin: 0; width: 480px; height: 360px; overflow: hidden; background: #000; }
+    canvas { display: block; width: 480px; height: 360px; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="480" height="360"></canvas>
+  <script src="/scratch-render.js"></script>
+  <script src="/scratch-svg-renderer.js"></script>
+  <script src="/scratch-storage.js"></script>
+  <script src="/scratch-vm.js"></script>
+  <script>
+    (() => {
+      const fail = error => {
+        window.__scratchError = String(error && (error.stack || error.message || error));
+        console.error(error);
+      };
+      const constructor = value => value && (value.default || value);
+      try {
+        const VM = constructor(window.VirtualMachine);
+        const Renderer = constructor(window.ScratchRender);
+        const Storage = window.ScratchStorage && (
+          window.ScratchStorage.ScratchStorage || constructor(window.ScratchStorage)
+        );
+        const BitmapAdapter = window.ScratchSVGRenderer && window.ScratchSVGRenderer.BitmapAdapter;
+        if (!BitmapAdapter) throw new Error('Scratch V2 bitmap adapter is unavailable');
+        const canvas = document.getElementById('stage');
+        const vm = new VM();
+        const renderer = new Renderer(canvas);
+        const storage = new Storage();
+        vm.attachRenderer(renderer);
+        vm.attachV2BitmapAdapter(new BitmapAdapter());
+        vm.attachStorage(storage);
+        vm.setCompatibilityMode(true);
+        vm.start();
+        window.__scratchVM = vm;
+        window.__scratchStart = () => {
+          vm.greenFlag();
+          window.__scratchStarted = true;
+        };
+        window.__scratchSnapshot = () => {
+          renderer.draw();
+          return canvas.toDataURL('image/png');
+        };
+        window.__scratchDebug = () => ({
+          targets: vm.runtime.targets.map(target => ({
+            name: target.getName(),
+            isStage: target.isStage,
+            x: target.x,
+            y: target.y,
+            currentCostume: target.currentCostume,
+            costumes: target.getCostumes().map(costume => costume.name),
+            drawableID: target.drawableID,
+            blocks: Object.keys(target.blocks._blocks || {}).length
+          })),
+          drawableCount: renderer._allDrawables ? renderer._allDrawables.length : null,
+          error: window.__scratchError || null
+        });
+        fetch('/project.sb3', {cache: 'no-store'})
+          .then(response => {
+            if (!response.ok) throw new Error(`project fetch failed: ${response.status}`);
+            return response.arrayBuffer();
+          })
+          .then(bytes => vm.loadProject(bytes))
+          .then(() => {
+            renderer.draw();
+            window.__scratchReady = true;
+          })
+          .catch(fail);
+      } catch (error) {
+        fail(error);
+      }
+    })();
+  </script>
+</body>
+</html>

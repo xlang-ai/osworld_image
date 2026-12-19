@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "version": "4.7.5",
+  "url": "https://github.com/musescore/MuseScore/releases/download/v4.7.5/MuseScore-Studio-4.7.5.260831071-x86_64.AppImage",
+  "bytes": 194411000,
+  "sha256": "a31b2da2dbcc2191bcc98beb7be5c15f2f517bedb3444def96fe3088b74d3a1e",
+  "root": "/opt/osworld/musescore-4.7.5",
+  "launcher": "/usr/local/bin/mscore4",
+  "apt": ["libxcb-cursor0"]
+}
