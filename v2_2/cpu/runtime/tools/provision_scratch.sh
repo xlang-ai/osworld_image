@@ -29,6 +29,8 @@ find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*google*' \
     ! -name '*.disabled' -exec mv '{}' '{}.disabled' \; || true
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    pkg-config libpixman-1-dev libcairo2-dev libpango1.0-dev \
+    libjpeg-dev libgif-dev librsvg2-dev \
     ca-certificates curl ffmpeg fonts-dejavu-core fonts-noto-color-emoji \
     libasound2 libatk-bridge2.0-0 libatk1.0-0 libcups2 libdrm2 libgbm1 \
     libgtk-3-0 libnss3 libx11-xcb1 libxcb1 libxcomposite1 libxdamage1 \
