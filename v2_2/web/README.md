@@ -36,3 +36,19 @@ Keep the AMI private. Its operator public key is fixed at build time,
 the benchmark account uses a shared password, and the execution API
 requires an isolated network. Restrict access to trusted controllers.
 The cold test covers machine readiness. It does not score submissions.
+
+## AWS verification on 2026-12-19
+
+A fresh unencrypted 80 GiB build took 33 min 33 s in Packer. It used an
+authenticated mirror with the eight locked digests. Anonymous GHCR pulls
+and non-AWS provisioning were not tested end to end.
+
+A fresh offline clone passed all 15 runtime checks, including exact Docker
+layer verification and credential cleanup. The filesystem had 55.4 GiB
+available. PostgreSQL returned the inserted value, the headless media checks
+passed and DreamSim returned 0.0 for identical images and 0.685 for the
+modified image. No task rollout or grading was run.
+
+The locked provisioning inputs retain some historical v1 labels and
+100 GiB example comments. The Packer template sets the actual root size
+to 80 GiB and the cold verifier checks that size.
