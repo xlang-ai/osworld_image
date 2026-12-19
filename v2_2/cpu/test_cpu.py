@@ -305,3 +305,49 @@ for edition in build.EDITIONS:
                 env={"PATH": ""},
                 check=True,
             )
+
+    def test_v22_runtime_fixes(self):
+        install_sh = (build.ROOT / "guest/install.sh").read_text()
+        phone_sh = (build.ROOT / "guest/phone.sh").read_text()
+        large_sh = (build.ROOT / "guest/large.sh").read_text()
+        check_sh = (build.ROOT / "guest/check.sh").read_text()
+
+        # A1: ufw disabled in shared install and checked in check.sh
+        self.assertIn("ufw --force disable", install_sh)
+        self.assertIn("systemctl disable --now ufw", install_sh)
+        self.assertIn("Status: inactive", check_sh)
+
+        # A2 & A4: full GUI openjdk-17-jre and python3-pyqt5 in shared install
+        self.assertIn("openjdk-17-jre", install_sh)
+        self.assertIn("python3-pyqt5", install_sh)
+        self.assertIn("libawt_xawt.so", check_sh)
+        self.assertIn("import pyautogui, PyQt5, PIL", check_sh)
+
+        # A6: exact DESKTOP_PHONE_APT_PACKAGES pinned in phone.sh and verified
+        for spec in (
+            "libsecret-tools=0.20.5-2",
+            "gstreamer1.0-plugins-good=1.20.3-0ubuntu1.12",
+            "pulseaudio-utils=1:15.99.1+dfsg1-1ubuntu2.2",
+            "xdotool=1:3.20160805.1-4",
+        ):
+            self.assertIn(spec, phone_sh)
+            self.assertIn(spec, check_sh)
+
+        # A3, A5, A7, A8: Large-only packages, OpenToonz Flatpak, and Shotcut rev 2364
+        for spec in (
+            "krita=1:5.0.2+dfsg-1build1",
+            "cloudcompare=2.11.3-4",
+            "lmms=1.2.2+dfsg1-2build8",
+            "lmms-common=1.2.2+dfsg1-2build8",
+            "tap-plugins=1.0.0-1",
+            "caps=0.9.26-1build1",
+        ):
+            self.assertIn(spec, large_sh)
+            self.assertIn(spec, check_sh)
+        self.assertIn("io.github.OpenToonz", large_sh)
+        self.assertIn(
+            "0920c8058c12df034cc2e670fe5b88e3392368f9b8e74f2b9230c6f1b884877c", large_sh
+        )
+        self.assertIn("snap refresh shotcut --revision=2364", large_sh)
+        self.assertIn("readlink /snap/shotcut/current", check_sh)
+        self.assertIn("26\\.9\\.27", check_sh)

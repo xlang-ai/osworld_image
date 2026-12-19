@@ -1,8 +1,57 @@
 #!/bin/bash
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
-apt-get install -y flatpak gimp darktable inkscape
+apt-get update -qq
+apt-get install -y flatpak gimp darktable inkscape \
+    krita=1:5.0.2+dfsg-1build1 \
+    cloudcompare=2.11.3-4 \
+    lmms=1.2.2+dfsg1-2build8 \
+    lmms-common=1.2.2+dfsg1-2build8 \
+    tap-plugins=1.0.0-1 \
+    caps=0.9.26-1build1
+apt-mark hold krita krita-data cloudcompare lmms lmms-common tap-plugins caps
+echo 'f70bae195a9544e3cd4f576f2cfa9b7f39ce33b5e2d5d4806a6f27cae7a5eabd  /usr/bin/lmms' | sha256sum -c -
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-modify --enable flathub
+opentoonz_app=io.github.OpenToonz
+opentoonz_commit=0920c8058c12df034cc2e670fe5b88e3392368f9b8e74f2b9230c6f1b884877c
+flatpak install -y --noninteractive --system flathub "$opentoonz_app//stable"
+flatpak update -y --noninteractive --system --commit="$opentoonz_commit" "$opentoonz_app//stable"
+installed_opentoonz=$(flatpak info --system --show-commit "$opentoonz_app")
+test "$installed_opentoonz" = "$opentoonz_commit"
+opentoonz_runtime=$(flatpak info --system --show-runtime "$opentoonz_app")
+opentoonz_runtime_mask="${opentoonz_runtime%%/*}//${opentoonz_runtime##*/}"
+opentoonz_runtime_commit=$(flatpak info --system --show-commit "$opentoonz_runtime")
+flatpak mask --system "$opentoonz_app"
+flatpak mask --system "$opentoonz_runtime_mask"
+flatpak override --system --filesystem=home "$opentoonz_app"
+cat >/usr/local/bin/opentoonz <<EOF
+#!/bin/sh
+exec /usr/bin/flatpak run $opentoonz_app "\$@"
+EOF
+chmod 0755 /usr/local/bin/opentoonz
+runuser -u user -- env HOME=/home/user flatpak info "$opentoonz_app" >/dev/null
+install -d -m 0755 /opt/osworld
+cat >/opt/osworld/animation-runtime.json <<EOF
+{
+  "krita_package": "$(dpkg-query -W -f='${Version}' krita)",
+  "krita": "$(command -v krita)",
+  "opentoonz_app": "$opentoonz_app",
+  "opentoonz_version": "$(flatpak info --system "$opentoonz_app" | awk '/Version:/{print $2}')",
+  "opentoonz_commit": "$installed_opentoonz",
+  "opentoonz_runtime": "$opentoonz_runtime",
+  "opentoonz_runtime_commit": "$opentoonz_runtime_commit",
+  "opentoonz_launcher": "/usr/local/bin/opentoonz",
+  "opentoonz_filesystem": "home (system override)",
+  "masked": ["$opentoonz_app", "$opentoonz_runtime_mask"]
+}
+EOF
+chmod 0644 /opt/osworld/animation-runtime.json
+snap refresh --unhold shotcut
+snap refresh shotcut --revision=2364
+snap refresh --hold=forever shotcut
+test "$(readlink /snap/shotcut/current)" = 2364
+grep -q '^version: 26\.9\.27$' /snap/shotcut/2364/meta/snap.yaml
 tools=$PWD
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

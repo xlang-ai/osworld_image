@@ -7,6 +7,7 @@ systemctl stop docker.socket docker.service containerd.service
 rm -f /var/lib/docker/engine-id
 if [[ $1 == aws ]]; then bash /var/tmp/v22/guest/aws-network.sh; fi
 apt-get clean
+rm -rf /home/user/.config/krita* /home/user/.local/share/krita* /home/user/.config/OpenToonz /home/user/.var/app/io.github.OpenToonz
 truncate -s 0 /etc/machine-id
 ln -sfn /etc/machine-id /var/lib/dbus/machine-id
 cat >/etc/systemd/system/v22-ssh-identity.service <<'UNIT'
