@@ -1,0 +1,116 @@
+--- a/src/modules/racing/standardgame/racecars.cpp
++++ b/src/modules/racing/standardgame/racecars.cpp
+@@ -1023,8 +1023,23 @@
+         j = 0;
+     }
+     }
+-    if (allfinish) {
++    if (allfinish || ReOfficialDistanceComplete(s)) {
+     ReInfo->s->_raceState = RM_RACE_ENDED;
+     //GfLogDebug("ReCarsSortCars: Race completed.\n");
+     }
+ }
++
++bool ReOfficialDistanceComplete(const tSituation *s)
++{
++    if (!std::getenv("OSWORLD_3067_OFFICIAL") || s->_raceType != RM_TYPE_RACE)
++        return false;
++
++    // The finish flag alone can be set for a lapped car before full distance.
++    for (int i = 0; i < s->_ncars; ++i) {
++        const tCarElt *driver = s->cars[i];
++        if (driver->_driverType == RM_DRV_HUMAN &&
++            (driver->_state & RM_CAR_STATE_FINISH) && driver->_laps > s->_totLaps)
++            return true;
++    }
++    return false;
++}
+--- a/src/modules/racing/standardgame/racecars.h
++++ b/src/modules/racing/standardgame/racecars.h
+@@ -29,5 +29,6 @@
+ extern void ReCarsUpdateCarPitTime(tCarElt *car);
+ extern void ReCarsManageCar(tCarElt *car, bool& bestLapChanged);
+ extern void ReCarsSortCars(void);
++extern bool ReOfficialDistanceComplete(const tSituation *s);
+
+ #endif /* _RACECARS_H_ */
+--- a/src/modules/racing/standardgame/racemain.cpp
++++ b/src/modules/racing/standardgame/racemain.cpp
+@@ -20,6 +20,7 @@
+     @author	<a href=mailto:eric.espie@torcs.org>Eric Espie</a>
+ */
+
++#include <cstdlib>
+ #include <sstream>
+
+ #include <portability.h>
+@@ -36,6 +37,7 @@
+ #include "raceutil.h" // RmGetFeaturesList
+ #include "racesituation.h"
+ #include "raceinit.h"
++#include "racecars.h"
+ #include "raceupdate.h"
+ #include "raceresults.h"
+ #include "racestate.h"
+@@ -915,6 +917,8 @@
+     ReUI().addLoadingMessage("Ready.");
+
+     ReUI().onRaceStarted();
++    if (std::getenv("OSWORLD_3067_OFFICIAL"))
++        GfLogInfo("OSWorld 3-067: official finish enabled\n");
+
+     // And go on looping the race state automaton.
+     return RM_SYNC | RM_NEXT_STEP;
+@@ -1072,6 +1076,8 @@
+
+     ReShutdownUpdaters();
+
++    const bool saveOfficialFinish = ReOfficialDistanceComplete(ReInfo->s);
++
+     ReUI().onRaceFinishing();
+
+     ReRaceCleanup();
+@@ -1105,6 +1111,8 @@
+     if (bEndOfSession)
+     {
+         ReCalculateClassPoints (ReInfo->_reRaceName);
++        if (saveOfficialFinish && GfParmWriteFile(NULL, results, "Results") != 0)
++            GfLogError("OSWorld 3-067: official result write failed\n");
+     }
+
+     // Determine the new race state automation mode.
+--- a/src/libs/robottools/rthumandriver.cpp
++++ b/src/libs/robottools/rthumandriver.cpp
+@@ -51,6 +51,7 @@
+ #include <string>
+
+ #include <tgfclient.h>
++#include <cstdlib>
+ #include <portability.h>
+ #include "robottools.h"	//Rt*
+ #include <robot.h>
+@@ -2398,6 +2399,12 @@
+     //ASR on/off
+     prm = GfParmGetStr(PrefHdle, sstring, HM_ATT_ASR, Yn[HCtx[idx]->paramAsr].c_str());
+     HCtx[idx]->paramAsr = (prm == Yn[0]);
++    const bool officialRace = std::getenv("OSWORLD_3067_OFFICIAL") != NULL;
++    if (officialRace) {
++        HCtx[idx]->paramAbs = false;
++        HCtx[idx]->paramAsr = false;
++        GfLogInfo("OSWorld 3-067: driving assists locked off\n");
++    }
+
+     //Controls
+     prm = GfParmGetStr(PrefHdle, HM_SECT_PREF, HM_ATT_CONTROL, controlList[2].parmName);
+@@ -2420,6 +2427,11 @@
+     GfOut("Command settings for index %d:\n", player_index);
+     for (int cmd = 0; cmd < NbCmdControl; cmd++) {
+
++        if (officialRace && (cmd == CMD_ABS || cmd == CMD_ASR)) {
++            cmdCtrl[cmd].type = GFCTRL_TYPE_NOT_AFFECTED;
++            cmdCtrl[cmd].val = -1;
++            continue;
++        }
+         prm = GfctrlGetNameByRef(cmdCtrl[cmd].type, cmdCtrl[cmd].val);
+         prm = GfParmGetStr(PrefHdle, defaultSettings, cmdCtrl[cmd].name, prm);
+         prm = GfParmGetStr(PrefHdle, sstring, cmdCtrl[cmd].name, prm);

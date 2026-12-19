@@ -1,0 +1,1 @@
+Qt_5 { global: _ZN6QTimer5startEi; local: *; };

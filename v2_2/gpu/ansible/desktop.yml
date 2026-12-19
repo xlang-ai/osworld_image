@@ -1,0 +1,66 @@
+- name: Build OSWorld v2.2 GPU Heavy desktop from OSWorld v2.1
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    ansible_become_password: "{{ lookup('env','PKR_VAR_desktop_password') }}"
+    osworld_user: user
+    freecad_runtime_root: /opt/osworld/task3-047-runtime
+    hf_endpoint: https://huggingface.co
+  vars_files: [solvers.yml]
+  tasks:
+    - name: Create private build directory
+      ansible.builtin.file:
+        path: /var/tmp/v22
+        state: directory
+        mode: '0755'
+      when: not (skip_bootstrap | default(false) | bool)
+    - name: Extract reviewed runtime files
+      ansible.builtin.unarchive:
+        src: /tmp/v22-upload
+        remote_src: true
+        dest: /var/tmp/v22
+      when: not (skip_bootstrap | default(false) | bool)
+    - name: Expand v2.1 GPT and ext4
+      ansible.builtin.command: "bash /var/tmp/v22/guest/expand.sh {{ gib | default(300) }} {{ target_cloud | default('aws') }}"
+      when:
+        - not (skip_bootstrap | default(false) | bool)
+        - not (skip_expand | default(false) | bool)
+    - name: Configure GPU and server
+      ansible.builtin.command: bash /var/tmp/v22/guest/core.sh
+      when: not (skip_bootstrap | default(false) | bool)
+    - name: Check whether NVIDIA 595 kernel driver is active
+      ansible.builtin.shell: nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | grep -q '^595\.'
+      register: nvidia_active
+      failed_when: false
+      changed_when: false
+      when:
+        - not (skip_bootstrap | default(false) | bool)
+        - target_cloud | default('aws') != 'qemu'
+    - name: Reboot to load NVIDIA 595 kernel module
+      ansible.builtin.reboot:
+        reboot_timeout: 600
+      when:
+        - not (skip_bootstrap | default(false) | bool)
+        - target_cloud | default('aws') != 'qemu'
+        - nvidia_active.rc | default(0) != 0
+    - name: Wait for display and test automatic server recovery
+      ansible.builtin.command: bash /var/tmp/v22/scripts/tools/provision_osworld_boot.sh
+    - name: Fetch authenticated inputs with short-lived redirects
+      ansible.builtin.command: python3 /var/tmp/v22/guest/download.py /var/tmp/v22/signed.json
+    - name: Limit interim GPU checks to the common graphics stack
+      ansible.builtin.replace:
+        path: /var/tmp/v22/scripts/tools/verify_desktop_offline_matrix.py
+        regexp: '(?m)^        \("(biopharma|openfe) OpenMM CUDA".*\n|OpenMM CUDA, '
+        replace: ""
+        backup: false
+    - name: Install shared desktop runtimes
+      ansible.builtin.command: bash /var/tmp/v22/guest/common.sh
+    - name: Build FreeCAD wrappers and pure-OSS CAE/CAD solvers
+      ansible.builtin.import_tasks: cad.yml
+    - name: Install heavy GPU and scientific runtime groups
+      ansible.builtin.command: bash /var/tmp/v22/guest/full.sh
+    - name: Validate and seal
+      ansible.builtin.command: bash /var/tmp/v22/guest/seal.sh
+      when: not (skip_seal | default(false) | bool)

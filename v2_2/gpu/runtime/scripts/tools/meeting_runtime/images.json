@@ -1,0 +1,25 @@
+{
+  "jitsi_tag": "stable-11248",
+  "images": {
+    "web": {
+      "image": "ghcr.io/jitsi/web:stable-11248",
+      "image_id": "sha256:615d9882b7bc2bc0b648fb48c153ce2b9c503f37a15e6aaf4f1c8e40f5cf8ca4"
+    },
+    "prosody": {
+      "image": "ghcr.io/jitsi/prosody:stable-11248",
+      "image_id": "sha256:a7a58090d93412f7ecd6692330631519833b2e8c8b06ff433089fb54b7149bb2"
+    },
+    "jicofo": {
+      "image": "ghcr.io/jitsi/jicofo:stable-11248",
+      "image_id": "sha256:c4c1ad331d4d942bc433e5452d75c25758dab7058e3fe07b970ced54cb7f5e47"
+    },
+    "jvb": {
+      "image": "ghcr.io/jitsi/jvb:stable-11248",
+      "image_id": "sha256:55cf534aa12931c524835269475c1ea63e5e884a43540f9b318378fd080a335c"
+    },
+    "coturn": {
+      "image": "coturn/coturn:4.18.0-r0",
+      "image_id": "sha256:bbefd3e1fdfdc0d58770fe01b581fd8b00d9f3a5580d00acb77cf719a6bc78e3"
+    }
+  }
+}

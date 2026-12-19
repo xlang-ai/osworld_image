@@ -1,0 +1,2 @@
+# Hash-locked wheels layered onto conda-linux-64.lock (--no-deps --require-hashes)
+posebusters==0.6.5 --hash=sha256:3e0cbca6481079d5ab7d1989a8a8f184dbba27366613c4b515658ea52fb95ea3

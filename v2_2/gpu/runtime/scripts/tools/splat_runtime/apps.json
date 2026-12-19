@@ -1,0 +1,26 @@
+{
+  "repo_id": "xlangai/osworld_v2_2_assets_gated",
+  "repo_type": "dataset",
+  "path": "shared/image_builder/splat",
+  "revision": "6dd7281a1b4ddbe2bfda85863aa1826ebd39393a",
+  "files": {
+    "lichtfeld-0.5.3-ubuntu22-l4-r2.tar.gz": {
+      "size_bytes": 310889502,
+      "sha256": "cf4e7fcc91b698e455812340daf810cc8740cc242b8520e09d9cd8ea9341e5c8",
+      "source": "https://github.com/MrNeRF/LichtFeld-Studio/tree/d8c50c6a3e2273cb74130a6e9023de8d068af52d",
+      "members": {
+        "bin/LichtFeld-Studio": "3f4438b75c409d2dda803b24fd0f77493a93f3cc6c6acf6ec9789fb1b18203b5",
+        "lib/libstdc++.so.6": "7d03c9686574bad9ee3590450fc441481b2ee01c97ee13647a72cad0637143c8",
+        "lib/libgcc_s.so.1": "334f871dfe528301a82186d0ba5c07c2a92dcadaacf3dceda792373b0c1c433d",
+        "lib/libOpenMeshCore.so.11.0": "5934211d49d05a3d12675a478949c1282bf3a0699c60dbef44d58040a87f465a",
+        "lib/libOpenMeshTools.so.11.0": "1202c24cc3a8e017e5cd207897890271c01837767243236aef850410708d4c84"
+      }
+    },
+    "supersplat-2.13.0-dist.tar.gz": {
+      "size_bytes": 5878687,
+      "sha256": "8d3c59715d1ff5fc1fb35d2777a421bddf913bf0c512f9f84c55d3e99fa1dc38",
+      "source": "https://github.com/playcanvas/supersplat/tree/9fe10d2d3334fad3fe1ec15eceef3477a6c6f229",
+      "members": {}
+    }
+  }
+}

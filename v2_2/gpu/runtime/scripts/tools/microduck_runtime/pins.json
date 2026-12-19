@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "root": "/opt/osworld/microduck-runtime-v1",
+  "python": "3.12.14",
+  "packages": {
+    "numpy": "2.4.1",
+    "mujoco": "3.10.0",
+    "better-actuator-models": "1.0.1",
+    "onnxruntime": "1.24.4",
+    "onnx": "1.22.0",
+    "torch": "2.9.1",
+    "warp-lang": "1.12.0",
+    "mujoco-warp": "3.8.1"
+  }
+}

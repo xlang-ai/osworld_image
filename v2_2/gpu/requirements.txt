@@ -1,0 +1,4 @@
+ansible-core>=2.17,<2.21
+boto3>=1.35,<2
+paramiko>=3.5,<5
+PyYAML>=6,<7
