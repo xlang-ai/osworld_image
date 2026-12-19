@@ -1,0 +1,99 @@
+---
+- name: Build a private Web Companion v2 candidate
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    stage: /tmp/web-companion-stage
+    auth: /run/web-docker-auth-web
+    operator_key: "{{ lookup('env', 'WEB_OPERATOR_PUBLIC_KEY') }}"
+    mirror: "{{ lookup('env', 'WEB_CACHE_MIRROR') }}"
+    registry: "{{ mirror or 'ghcr.io/xlang-ai' }}"
+  tasks:
+    - name: Wait for the temporary SSH account bootstrap
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+
+    - name: Check the private fleet operator public key
+      ansible.builtin.assert:
+        that:
+          - operator_key is match('^/')
+          - lookup('file', operator_key).splitlines() | length == 1
+          - lookup('file', operator_key) is match('^ssh-(ed25519|rsa) [A-Za-z0-9+/=]+( |$)')
+
+    - name: Create root-only staging directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0700'
+      loop:
+        - "{{ stage }}"
+        - "{{ auth }}"
+
+    - name: Unpack the exact runtime and evaluator inputs
+      ansible.builtin.shell: |
+        set -eu
+        tar xzf /home/oswbuild/web.tar.gz --no-same-owner -C {{ stage }}
+        rm /home/oswbuild/web.tar.gz
+        cd {{ stage }}
+        sha256sum -c runtime.sha256
+        cd evaluator
+        sha256sum -c ../evaluator.sha256
+
+    - name: Use the signed Jammy snapshot that still contains the locked packages
+      ansible.builtin.shell: |
+        set -eu
+        cp /etc/apt/sources.list {{ stage }}/sources.list
+        snapshot=https://snapshot.ubuntu.com/ubuntu/20261209T120000Z/
+        for suite in jammy jammy-updates jammy-security; do
+          echo "deb $snapshot $suite main universe restricted multiverse"
+        done > /etc/apt/sources.list
+        echo 'Acquire::Languages "none";' >/etc/apt/apt.conf.d/98-web-build
+        rm -rf /var/lib/apt/lists/*
+
+    - name: Install server, Docker and phase environments
+      ansible.builtin.command: "bash {{ stage }}/provision_web_companion_base.sh"
+      environment:
+        WEB_BASE_MIN_FREE_GIB: "55"
+
+    - name: Replace the copied temporary Packer key with the private fleet public key
+      ansible.builtin.copy:
+        src: "{{ operator_key }}"
+        dest: /home/user/.ssh/authorized_keys
+        owner: user
+        group: user
+        mode: '0600'
+
+    - name: Install native evaluator tools
+      ansible.builtin.script: "{{ playbook_dir }}/install_evaluators.sh {{ stage }}/evaluator"
+      args:
+        executable: /bin/bash
+
+    - name: Exercise sandbox, OCR, photo, PDF and video tools without a desktop
+      ansible.builtin.script: "{{ playbook_dir }}/verify_evaluators.sh"
+      args:
+        executable: /bin/bash
+
+    - name: Stage optional registry credentials in volatile storage
+      ansible.builtin.copy:
+        src: "{{ lookup('env', 'WEB_REGISTRY_AUTH_FILE') }}"
+        dest: "{{ auth }}/config.json"
+        mode: '0600'
+      when: lookup('env', 'WEB_REGISTRY_AUTH_FILE') | length > 0
+      no_log: true
+
+    - name: Load and verify the eight pinned images then scrub Docker auth
+      ansible.builtin.command: >-
+        bash {{ stage }}/provision_web_companion_images.sh
+        --lockfile {{ stage }}/web_companion_runtime/base-images.lock.json
+        --registry {{ registry }} --docker-config {{ auth }}
+
+    - name: Retire temporary access and finalize before snapshot
+      ansible.builtin.shell: |
+        set -eu
+        cp {{ stage }}/sources.list /etc/apt/sources.list
+        rm /etc/apt/apt.conf.d/98-web-build
+        unlink /home/oswbuild/.ssh/authorized_keys
+        unlink /etc/sudoers.d/oswbuild
+        usermod --lock --shell /usr/sbin/nologin oswbuild
+        bash {{ stage }}/provision_web_companion_base.sh finalize

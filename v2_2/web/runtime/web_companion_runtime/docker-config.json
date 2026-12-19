@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "osworld_server": {
+    "commit": "a3cc3f0c64e463f020d1a44780307e9b46cbcab1",
+    "archive_url": "https://github.com/xlang-ai/osworld-server/archive/a3cc3f0c64e463f020d1a44780307e9b46cbcab1.tar.gz",
+    "archive_bytes": 123712,
+    "archive_sha256": "09bfa18c9baaa12ff6993b05ba69381c2e035d096219372a7a053b34b4b721cc",
+    "main_py_sha256": "df5c72e8eb70483eee7022bf6c0c718bc0774725fdcb2275eae2e4ba1236896d"
+  },
+  "daemon_json": {
+    "features": {
+      "containerd-snapshotter": true
+    },
+    "insecure-registries": [
+      "osworld-relay.internal:18090",
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ],
+    "log-driver": "json-file",
+    "log-opts": {
+      "max-size": "50m",
+      "max-file": "3"
+    }
+  }
+}

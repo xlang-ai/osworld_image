@@ -1,0 +1,6 @@
+manifest-web.json
+cold-web.json
+.venv/
+__pycache__/
+packer_cache/
+*.retry
