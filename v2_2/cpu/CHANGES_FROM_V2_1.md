@@ -12,10 +12,11 @@ the [external guide](EXTERNAL_BUILD_GUIDE.md).
 ## What stays from v2.1
 
 The builder keeps the existing GNOME desktop, account `user`, OSWorld server
-and Shotcut snap. The [playbook](build.yml) checks the OS, architecture and
-server entry point, rejects an already staged or CPU-tagged clone, holds
-Shotcut refreshes indefinitely and requires version 26.2.26. A different
-Shotcut version stops the build. The builder does not reinstall that version.
+and (on CPU Small) the v2.1 Shotcut snap. The [playbook](build.yml) checks the
+OS, architecture and server entry point, rejects an already staged or
+CPU-tagged clone, holds Shotcut refreshes indefinitely and confirms v2.1 starts
+at version 26.2.26 before provisioning. CPU Large subsequently unholds Shotcut,
+refreshes to pinned revision `2364` (`26.9.27`), and holds it indefinitely.
 
 ## Which edition to use
 
@@ -41,20 +42,25 @@ Companion unchanged.
 | [OSWorld server](guest/install.sh) | If the server calls a missing `_append_event` helper, adds a fallback that logs event name and timestamp only. Restarts the service and checks its platform endpoint. | A missing helper no longer causes those calls to fail. The fallback omits payloads. |
 | [Service startup](guest/compat/10-wait-for-display.conf) | Waits for the display before starting OSWorld and sets a five-second restart delay. | The service can recover after a crash and waits for the desktop on boot. |
 | [Desktop interaction](guest/compat/install.sh) | Enables the GNOME screen reader setting, configures uinput access for the input group and assigns file selection to the GTK portal. | The desktop user can inject input and browser uploads use the GTK chooser. |
-| [Tools and permissions](guest/install.sh) | Installs Docker and Compose, Mesa Vulkan drivers, FFmpeg, desktop utilities and uv. Adds the desktop user to the docker and input groups. Disables the Chrome and VS Code APT list files when present. | Docker access grants extensive control over the VM. Those two APT sources no longer supply updates while disabled. |
+| [Tools and permissions](guest/install.sh) | Disables `ufw` so cross-VM peer traffic is governed by AWS security groups rather than v2.1's 8-port local firewall. Installs Docker and Compose, Mesa Vulkan drivers, FFmpeg, full GUI `openjdk-17-jre` (held), `python3-pyqt5`, desktop utilities and uv. Adds the desktop user to the docker and input groups. Disables the Chrome and VS Code APT list files when present. | Cross-VM companion and peer services work without ufw drops. Desktop GUI Java 17 and PyQt5 tools run offline. Docker access grants extensive control over the VM. Those two APT sources no longer supply updates while disabled. |
 | [Compatibility tools](guest/compat/install.sh) | Installs Node 22.16.0, npm tools, a dedicated remote-control Python environment and 3D Slicer 5.6.2. | Both editions support the same Node and Slicer checks. |
-| [Workload support](guest/install.sh) | Provisions CPU DreamSim, shared evaluation environments, patched GNOME Calls, KNOSSOS, meeting, regional operations and Workplace runtimes. | The image includes shared dependencies. Workload-specific data still needs separate staging. |
+| [Workload support](guest/install.sh) | Provisions CPU DreamSim, shared evaluation environments, patched GNOME Calls with exact pinned desktop phone APT packages (`libsecret-tools=0.20.5-2`, `gstreamer1.0-plugins-good=1.20.3-0ubuntu1.12`, `pulseaudio-utils=1:15.99.1+dfsg1-1ubuntu2.2`, `xdotool=1:3.20160805.1-4`), KNOSSOS, meeting, regional operations and Workplace runtimes. | The image includes shared dependencies. Workload-specific data still needs separate staging. |
 
 ## What Large adds
 
 The [Large installer](guest/large.sh) runs after the shared steps.
 
 - **Design and engineering** include Blender 5.0.1, Bonsai and IfcOpenShell
-  0.9.0, FreeCAD 1.1.4, CAD evaluation packages and robotics tools. The
-  installer moves an existing Blender directory aside before installing 5.0.1.
+  0.9.0, FreeCAD 1.1.4, CloudCompare `2.11.3-4` (held), CAD evaluation packages
+  and robotics tools. The installer moves an existing Blender directory aside
+  before installing 5.0.1.
 - **Simulation** includes OpenFOAM 2512, JaamSim and Racecar.
-- **Media and authoring** include GIMP, darktable, Inkscape, OBS, speech
-  transcription, MuseScore and Scratch with its project renderer.
+- **Media and authoring** include GIMP, darktable, Inkscape, Krita
+  `1:5.0.2+dfsg-1build1` (held), OpenToonz Flatpak pinned at commit
+  `0920c8058c12df034cc2e670fe5b88e3392368f9b8e74f2b9230c6f1b884877c` with
+  `/usr/local/bin/opentoonz`, Shotcut snap refreshed and held at revision
+  `2364` (`26.9.27`), LMMS (`lmms`, `lmms-common`, `tap-plugins`, `caps`, held),
+  OBS, speech transcription, MuseScore and Scratch with its project renderer.
 
 ## What changes when the image is captured
 

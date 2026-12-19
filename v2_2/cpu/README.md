@@ -19,12 +19,16 @@ These recipes build private AMIs in your account. No prebuilt v2.2 AMI is
 distributed here. See the [AWS verification results](#aws-verification-results)
 for measured disk use and build times.
 
-The common installation keeps the v2.1 desktop and Shotcut, adds Node 22,
-uinput, Orca settings, GTK file picker support and Slicer 5.6.2. It installs
-the common evaluation environment, CPU DreamSim, KNOSSOS, patched GNOME Calls,
-meeting, regional operations and Workplace runtimes. Large additionally installs
-Blender, Bonsai, FreeCAD, CAD evaluation packages, KiCad, OpenFOAM, JaamSim,
-Scratch, GIMP, darktable, OBS, speech transcription, MuseScore and Racecar.
+The common installation keeps the v2.1 desktop (disabling `ufw` for peer
+networking), adds full GUI OpenJDK 17 (`openjdk-17-jre`), `python3-pyqt5`,
+Node 22, uinput, Orca settings, GTK file picker support and Slicer 5.6.2. It
+installs the common evaluation environment, CPU DreamSim, KNOSSOS, patched GNOME
+Calls (with exact pinned phone APT packages), meeting, regional operations and
+Workplace runtimes. Large additionally installs Blender, Bonsai, FreeCAD,
+CloudCompare, CAD evaluation packages, KiCad, OpenFOAM, JaamSim, Scratch, GIMP,
+darktable, Inkscape, Krita, pinned OpenToonz Flatpak, Shotcut 26.9.27 (rev
+2364), LMMS suite (`lmms`, `lmms-common`, `tap-plugins`, `caps`), OBS, speech
+transcription, MuseScore and Racecar.
 No NVIDIA driver installation or GPU builder is required.
 
 Copy this directory as a unit. No Git checkout or parent repository is needed

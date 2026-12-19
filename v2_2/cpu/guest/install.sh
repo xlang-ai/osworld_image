@@ -28,8 +28,15 @@ systemctl reset-failed osworld || true
 systemctl restart osworld
 for i in {1..60}; do curl -fsS http://127.0.0.1:5000/platform && break; sleep 2; done
 curl -fsS http://127.0.0.1:5000/platform
+if command -v ufw >/dev/null 2>&1; then
+    ufw --force disable
+    systemctl disable --now ufw || true
+fi
+apt-get update -qq
 apt-get install -y git unzip jq python3-pip acl mesa-vulkan-drivers docker.io docker-compose-v2 \
-    xclip wmctrl scrot ffmpeg libnss3-tools python3-venv build-essential
+    xclip wmctrl scrot ffmpeg libnss3-tools python3-venv build-essential \
+    openjdk-17-jre python3-pyqt5
+apt-mark hold openjdk-17-jre
 systemctl enable --now docker
 usermod -aG docker user
 python3 -m pip install --no-cache-dir uv==0.13.17
